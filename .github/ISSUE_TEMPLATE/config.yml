@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Model Profile Guide
+    url: https://github.com/Churious/OpenVantage/blob/main/profiles/README.md
+    about: Instructions for validating and submitting a hardware model profile PR.

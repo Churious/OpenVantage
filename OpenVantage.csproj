@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+    <Compile Remove="tests/**/*.cs" />
+    <Compile Remove="CliHost/**/*.cs" />
+    <Compile Remove="src/**/*.cs" />
+  </ItemGroup>
+  <Target Name="BuildConsoleCliHost" AfterTargets="Build" Condition="'$(BuildingStandaloneCli)' != 'true'">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\CliHost\OpenVantage.Cli.csproj"
+             Targets="Restore;Build"
+             Properties="Configuration=$(Configuration);BuildingStandaloneCli=true" />
+  </Target>
+</Project>

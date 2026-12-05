@@ -1,0 +1,10 @@
+﻿=== LENOVO_GAMEZONE_DATA (READ-ONLY) ===
+  No instance found.
+
+=== LENOVO_CAPABILITY_DATA_00 ===
+  No instances found.
+
+=== LENOVO_BIOS_SETTING ===
+  No instances found.
+
+=== LENOVO_INTERNAL_PANEL_REFRESH_RATE_DATA ===

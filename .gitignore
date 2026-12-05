@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+target/
+out/
+dist/
+artifacts/
+
+# IDE / Editor
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Logs & local dumps
+*.log

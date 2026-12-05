@@ -1,0 +1,41 @@
+name: New Lenovo Model Support
+description: Submit hardware probe data or request support for another Lenovo laptop model
+title: "[Model] "
+labels: ["hardware-model", "community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The maintainer only owns ThinkBook 14 G9 AHP (`21V0`). Support for other models relies on read-only probe output and contributor readback testing.
+  - type: input
+    id: model
+    attributes:
+      label: Laptop Model & Machine Type
+      placeholder: "e.g., Lenovo ThinkBook 16 G7 ARP (21MW), BIOS XXXX"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11
+        - Linux
+        - Both (Dual Boot)
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: Read-Only Probe Output (`status --json` or `probe --json`)
+      description: Paste the JSON output from `OpenVantage.Cli.exe status --json` (Windows) or `openvantage-cli probe --json` (Linux).
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: willingness
+    attributes:
+      label: Testing Availability
+      options:
+        - label: I own this laptop and can run readback tests or submit a `profiles/*.json` PR.
+          required: true

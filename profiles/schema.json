@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenVantage Hardware Model Profile",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "modelPrefixes",
+    "displayName",
+    "maintainerTier",
+    "platforms",
+    "features"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "modelPrefixes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 2 }
+    },
+    "displayName": { "type": "string", "minLength": 3 },
+    "biosTested": { "type": "string" },
+    "maintainerTier": {
+      "type": "string",
+      "enum": ["primary", "community", "experimental"]
+    },
+    "platforms": {
+      "type": "object",
+      "properties": {
+        "windows": { "type": "boolean" },
+        "linux": { "type": "boolean" }
+      },
+      "required": ["windows", "linux"]
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "platform", "state", "backend"],
+        "properties": {
+          "id": { "type": "string", "minLength": 2 },
+          "platform": { "type": "string", "enum": ["windows", "linux", "both"] },
+          "state": {
+            "type": "string",
+            "enum": [
+              "VerifiedReadWrite",
+              "VerifiedReadOnly",
+              "RequiresElevation",
+              "UnverifiedWrite",
+              "UnsupportedOnHardware",
+              "UnavailableTransient"
+            ]
+          },
+          "backend": { "type": "string", "minLength": 2 },
+          "verifiedEvidence": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "notes": { "type": "string" }
+  }
+}

@@ -1,0 +1,10 @@
+# OpenVantage udev rules for non-root Lenovo ThinkBook / IdeaPad / Yoga / Legion control on Linux.
+# Install:
+#   sudo cp linux/99-openvantage.rules /etc/udev/rules.d/99-openvantage.rules
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+# Ensure your user belongs to the 'video' or 'wheel'/'sudo' group, or replace GROUP="plugdev" below.
+
+SUBSYSTEM=="platform", DRIVER=="ideapad_acpi", RUN+="/bin/sh -c 'for f in conservation_mode usb_charging fn_lock; do [ -e /sys%p/$f ] && chgrp plugdev /sys%p/$f && chmod 0664 /sys%p/$f; done'"
+SUBSYSTEM=="leds", KERNEL=="*kbd_backlight", RUN+="/bin/chgrp plugdev /sys%p/brightness", RUN+="/bin/chmod 0664 /sys%p/brightness"
+SUBSYSTEM=="backlight", RUN+="/bin/chgrp video /sys%p/brightness", RUN+="/bin/chmod 0664 /sys%p/brightness"
+ACTION=="add|change", SUBSYSTEM=="acpi", RUN+="/bin/sh -c '[ -e /sys/firmware/acpi/platform_profile ] && chgrp plugdev /sys/firmware/acpi/platform_profile && chmod 0664 /sys/firmware/acpi/platform_profile'"

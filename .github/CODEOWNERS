@@ -1,0 +1,10 @@
+# Code ownership for automated PR routing.
+# Replace placeholder handles or add trusted community maintainers per area.
+
+# Hardware model profiles (declarative JSON, CI-validated)
+# /profiles/                     @community-model-maintainers
+
+# Linux sysfs backend, CLI, and udev rules
+# /src/OpenVantage.Core/Linux/   @linux-maintainers
+# /src/OpenVantage.LinuxCli/     @linux-maintainers
+# /linux/                        @linux-maintainers

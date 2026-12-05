@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  linux-core-and-profiles:
+    name: Linux Core, CLI & Model Profiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build Core and Linux CLI (zero warnings)
+        run: |
+          dotnet build src/OpenVantage.Core/OpenVantage.Core.csproj -c Release --nologo -warnaserror
+          dotnet build src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -c Release --nologo -warnaserror
+
+      - name: Run Cross-Platform Core & Linux Checks
+        run: dotnet run --project tests/CoreAndLinuxChecks/CoreAndLinuxChecks.csproj -c Release
+
+      - name: Validate Hardware Model Profiles
+        run: dotnet run --project src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -c Release -- validate-profiles profiles
+
+  windows-app-and-checks:
+    name: Windows WPF App, CLI & Hardware-Free Checks
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build Windows App & CLI (zero warnings)
+        run: |
+          dotnet build OpenVantage.csproj -c Release --nologo -warnaserror
+          dotnet build tests/HardwareVerificationChecks/HardwareVerificationChecks.csproj -c Release --nologo -warnaserror
+
+      - name: Run Hardware-Free Verification Suite
+        run: .\tests\HardwareVerificationChecks\bin\Release\net10.0-windows\HardwareVerificationChecks.exe

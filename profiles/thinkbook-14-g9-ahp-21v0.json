@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "thinkbook-14-g9-ahp-21v0",
+  "modelPrefixes": ["21V0"],
+  "displayName": "Lenovo ThinkBook 14 G9 AHP",
+  "biosTested": "SQCN26WW",
+  "maintainerTier": "primary",
+  "platforms": {
+    "windows": true,
+    "linux": true
+  },
+  "features": [
+    {
+      "id": "conservation",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "EnergyDrv 0x831020F8 (SBMC 0x03/0x05) + 0x831020F4 (GBMD bit 5)",
+      "verifiedEvidence": "docs/hardware-notes.md: 0x10860020 <-> 0x10860200 readback verified on 21V0 SQCN26WW"
+    },
+    {
+      "id": "rapid_charge",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "EnergyDrv 0x831020F8 (SBMC 0x07/0x08) + 0x831020F4 (GBMD bit 2)",
+      "verifiedEvidence": "docs/hardware-control-review.md: 2026-12-02 0x10860200 -> 0x10860204 -> 0x10860200 readback"
+    },
+    {
+      "id": "always_on_usb",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "EnergyDrv 0x831020E8 (in=2, 0x0A/0x0B) + bit 7 readback",
+      "verifiedEvidence": "docs/research/always-on-usb.md: 2026-12-04 0x0000CBD0 -> 0x0000CB50 -> 0x0000CBD0"
+    },
+    {
+      "id": "thermal_mode",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "LenovoProcessManagement SCM ControlService (163/164/165) + PowerSlider readback",
+      "verifiedEvidence": "docs/research/thermal-mode.md: 2026-12-04 Intelligent -> BatterySaving -> Intelligent"
+    },
+    {
+      "id": "power_mode",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "powrprof.dll PowerSetActiveOverlayScheme",
+      "verifiedEvidence": "docs/SPEC.md: Battery/Balanced/Performance overlay verified on Windows 11 Build 26200"
+    },
+    {
+      "id": "refresh_rate",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "user32.dll ChangeDisplaySettingsEx",
+      "verifiedEvidence": "docs/hardware-control-review.md: 2026-12-02 60 -> 48 -> 60 Hz readback at 2880x1800"
+    },
+    {
+      "id": "brightness",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "root\\WMI WmiMonitorBrightnessMethods",
+      "verifiedEvidence": "docs/hardware-control-review.md: 2026-12-02 9 -> 8 -> 9% readback"
+    },
+    {
+      "id": "keyboard_backlight",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "EnergyDrv 0x83102144 (0x00023/0x10023/0x20023)",
+      "verifiedEvidence": "docs/hardware-control-review.md: 2026-12-02 Off -> Low -> Off readback"
+    },
+    {
+      "id": "fn_lock",
+      "platform": "windows",
+      "state": "UnverifiedWrite",
+      "backend": "EnergyDrv 0x831020E8 (in=2 bit 10 read; 0x0E/0x0F write ignored by SQCN26WW)",
+      "notes": "Read-only on Windows; firmware ignores SALS(0x0F) on SQCN26WW."
+    },
+    {
+      "id": "touchpad",
+      "platform": "windows",
+      "state": "VerifiedReadOnly",
+      "backend": "cfgmgr32.dll HID touchpad status",
+      "notes": "Read-only; no user-mode EnergyDrv 0x831020C0 caller exists."
+    },
+    {
+      "id": "camera",
+      "platform": "windows",
+      "state": "VerifiedReadOnly",
+      "backend": "EnergyDrv 0x831020C4 (selector 0x07)",
+      "notes": "Read-only hardware status."
+    },
+    {
+      "id": "adapter_wattage",
+      "platform": "windows",
+      "state": "UnsupportedOnHardware",
+      "backend": "EnergyDrv 0x8310215C (ERROR_FILE_NOT_FOUND)",
+      "notes": "Not supported by 21V0 firmware."
+    },
+    {
+      "id": "conservation",
+      "platform": "linux",
+      "state": "UnverifiedWrite",
+      "backend": "sysfs /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode",
+      "notes": "Standard ideapad_laptop interface; awaiting community Linux readback verification on 21V0."
+    },
+    {
+      "id": "always_on_usb",
+      "platform": "linux",
+      "state": "UnverifiedWrite",
+      "backend": "sysfs /sys/bus/platform/drivers/ideapad_acpi/*/usb_charging",
+      "notes": "Standard ideapad_laptop interface; awaiting community Linux readback verification on 21V0."
+    },
+    {
+      "id": "thermal_mode",
+      "platform": "linux",
+      "state": "UnverifiedWrite",
+      "backend": "sysfs /sys/firmware/acpi/platform_profile",
+      "notes": "Standard ACPI platform_profile interface; awaiting community Linux readback verification on 21V0."
+    }
+  ],
+  "notes": "Primary maintainer target hardware. Linux entries use standard ideapad_laptop and ACPI platform_profile sysfs contracts and require live Linux verification before promotion to VerifiedReadWrite."
+}

@@ -1,0 +1,24 @@
+name: Bug Report
+description: Report a crash, UI defect, or hardware readback mismatch
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Model, BIOS, and OS Version
+      placeholder: "e.g., 21V0 / SQCN26WW / Windows 11 24H2 (26200) or Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostic Report or `app.log`
+      description: On Windows, use Settings -> Export Diagnostic Report or attach `%LOCALAPPDATA%\OpenVantage\app.log`.
+      render: text
