@@ -54,6 +54,19 @@ public static class MonitorHelper
 
     private const int DwmwaExtendedFrameBounds = 9;
     private const int DwmwaCloaked = 14;
+    private const uint GwHwndPrev = 3;
+    private const uint EventSystemForeground = 0x0003;
+    private const uint WineventOutOfContext = 0x0000;
+    private const uint WineventSkipOwnProcess = 0x0002;
+
+    public delegate void WinEventDelegate(
+        IntPtr hWinEventHook,
+        uint eventType,
+        IntPtr hwnd,
+        int idObject,
+        int idChild,
+        uint dwEventThread,
+        uint dwmsEventTime);
 
     private static readonly HashSet<string> TaskbarOccupiedClasses = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -69,7 +82,10 @@ public static class MonitorHelper
         "WorkerW",
         "Shell_TrayWnd",
         "Shell_SecondaryTrayWnd",
-        "NotifyIconOverflowWindow"
+        "NotifyIconOverflowWindow",
+        "TopLevelWindowForOverflowXamlIsland",
+        "XamlExplorerHostIslandWindow",
+        "Windows.UI.Core.CoreWindow"
     };
 
     public static IReadOnlyList<MonitorDescriptor> EnumerateMonitors()
@@ -570,6 +586,48 @@ public static class MonitorHelper
         _ = SetWindowPos(hwnd, topmost ? HwndTopmost : HwndNoTopmost, x, y, w, h, SwpNoActivate | SwpNoOwnerZOrder);
     }
 
+    public static void RaiseTopmostNoActivate(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        _ = SetWindowPos(hwnd, HwndTopmost, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate | SwpNoOwnerZOrder);
+    }
+
+    public static IntPtr FindTaskbarWindow() => FindWindowW("Shell_TrayWnd", null);
+
+    public static bool IsWindowAbove(IntPtr windowHwnd, IntPtr referenceHwnd)
+    {
+        if (windowHwnd == IntPtr.Zero || referenceHwnd == IntPtr.Zero || windowHwnd == referenceHwnd)
+            return true;
+
+        // Walk upward (towards front of Z-order) from windowHwnd; if we encounter referenceHwnd,
+        // then referenceHwnd (e.g. Shell_TrayWnd) is currently covering windowHwnd.
+        IntPtr current = GetWindow(windowHwnd, GwHwndPrev);
+        int guard = 0;
+        while (current != IntPtr.Zero && guard++ < 512)
+        {
+            if (current == referenceHwnd)
+                return false;
+            current = GetWindow(current, GwHwndPrev);
+        }
+        return true;
+    }
+
+    public static IntPtr RegisterForegroundHook(WinEventDelegate callback) =>
+        SetWinEventHook(
+            EventSystemForeground,
+            EventSystemForeground,
+            IntPtr.Zero,
+            callback,
+            0,
+            0,
+            WineventOutOfContext | WineventSkipOwnProcess);
+
+    public static void UnregisterWinEventHook(IntPtr hook)
+    {
+        if (hook != IntPtr.Zero)
+            _ = UnhookWinEvent(hook);
+    }
+
     public static void ShowWindowNoActivate(IntPtr hwnd)
     {
         if (hwnd != IntPtr.Zero)
@@ -865,4 +923,21 @@ public static class MonitorHelper
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern uint RegisterWindowMessageW(string lpString);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SetWinEventHook(
+        uint eventMin,
+        uint eventMax,
+        IntPtr hmodWinEventProc,
+        WinEventDelegate lpfnWinEventProc,
+        uint idProcess,
+        uint idThread,
+        uint dwFlags);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool UnhookWinEvent(IntPtr hWinEventHook);
 }

@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Threading;
 using System.Collections.Concurrent;
 using OpenVantage.Hardware;
+using OpenVantage.Localization;
 
 namespace OpenVantage.State;
 
@@ -99,10 +100,14 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
         _ = SystemTelemetry.ReadCpuPercent(allowShortSample: false);
         WidgetSettings = SettingsStore.Load();
         SettingsStore.Changed += OnSettingsChanged;
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
         _monitor.SignalReceived += OnSignal;
         _timer.Tick += OnTick;
         AdjustCadence();
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) =>
+        RunOnUi(() => { if (!_disposed) OnPropertyChanged(""); });
 
     public bool HasLoadedOnce { get => _hasLoadedOnce; private set => SetField(ref _hasLoadedOnce, value); }
     public bool IsRefreshing { get => _isRefreshing; private set => SetField(ref _isRefreshing, value); }
@@ -149,8 +154,8 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
     public LenovoThermalMode? ThermalMode { get => _thermalReading.Mode; private set { _thermalReading = _thermalReading with { Mode = value }; OnPropertyChanged(); OnPropertyChanged(nameof(ThermalModeStatusText)); } }
     public bool ThermalModeVerified => HardwareVerificationService.IsVerified("thermal");
     public bool ThermalModeControlEnabled => HardwareVerificationService.IsTargetIdentity(Manufacturer, Model, Bios) && ThermalModeSupported && ThermalModeVerified;
-    public string ThermalModeStatusText => !_thermalReading.Supported ? _thermalReading.Error ?? "상태 확인 불가" : $"{_thermalReading.Mode?.ToString() ?? "Unknown"} · raw {_thermalReading.RawSetting} · capability 0x{_thermalReading.Capability:X} · dispatcher 0x{_thermalReading.DispatcherVersion:X}";
-    public string ThermalModeVerificationText => !ThermalModeSupported ? "지원 안 함" : ThermalModeControlEnabled ? "실기 검증 완료" : "21V0 실기 검증 후 제어 가능";
+    public string ThermalModeStatusText => !_thermalReading.Supported ? _thermalReading.Error ?? LocalizationManager.Get("Str_StatusUnavailable") : $"{_thermalReading.Mode?.ToString() ?? "Unknown"} · raw {_thermalReading.RawSetting} · capability 0x{_thermalReading.Capability:X} · dispatcher 0x{_thermalReading.DispatcherVersion:X}";
+    public string ThermalModeVerificationText => !ThermalModeSupported ? LocalizationManager.Get("Str_Unsupported") : ThermalModeControlEnabled ? LocalizationManager.Get("Str_VerifiedOnHardware") : LocalizationManager.Get("Str_Needs21V0Verification");
     public uint CameraRaw { get => _cameraRaw; private set => SetField(ref _cameraRaw, value); }
     public uint FnLockRaw { get => _fnLockRaw; private set => SetField(ref _fnLockRaw, value); }
     public bool FnLockSupported { get => _fnLockSupported; private set => SetField(ref _fnLockSupported, value); }
@@ -174,15 +179,18 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
     {
         get
         {
-            if (!HasLoadedOnce) return "불러오는 중...";
-            string source = PowerOnline ? "전원 연결됨" : "배터리 사용 중";
-            string charge = Charging ? "충전 중" : (PowerOnline ? "충전 대기" : "방전 중");
+            if (!HasLoadedOnce) return LocalizationManager.Get("Str_Loading");
+            string source = PowerOnline ? LocalizationManager.Get("Str_Battery_PluggedIn") : LocalizationManager.Get("Str_Battery_OnBattery");
+            string charge = Charging
+                ? LocalizationManager.Get("Str_Battery_Charging")
+                : (PowerOnline ? LocalizationManager.Get("Str_Battery_Idle") : LocalizationManager.Get("Str_Battery_Discharging"));
             double w = DischargeWatts > 0.05 ? DischargeWatts : ChargeWatts;
             return w > 0.05 ? $"{source} · {charge} · {w:F1} W" : $"{source} · {charge}";
         }
     }
 
-    public string BatteryCyclesText => HasLoadedOnce ? $"{BatteryCycles}회" : "--";
+    public string BatteryCyclesText => HasLoadedOnce ? LocalizationManager.Format("Str_Battery_CyclesValue", BatteryCycles) : "--";
+    public string BatteryCyclesBannerText => LocalizationManager.Format("Str_Battery_CyclesPrefix", BatteryCyclesText);
     public string BatteryCapacityText
     {
         get
@@ -191,39 +199,61 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
             if (DesignCapacityMWh is uint d && d > 0)
             {
                 double health = FullCapacityMWh * 100d / d;
-                return $"{FullCapacityMWh:N0} / {d:N0} mWh (수명 {health:F0}%)";
+                return LocalizationManager.Format("Str_Battery_CapacityHealth", FullCapacityMWh, d, health);
             }
             return $"{FullCapacityMWh:N0} mWh";
         }
     }
 
     public string BatteryElectricalText => HasLoadedOnce
-        ? $"{Voltage:F2} V · 충전 {ChargeWatts:F2} W · 방전 {DischargeWatts:F2} W"
+        ? LocalizationManager.Format("Str_Battery_Electrical", Voltage, ChargeWatts, DischargeWatts)
         : "--";
 
     public string CpuText => HasLoadedOnce ? $"{CpuPercent:F0}%" : "--";
     public string RamText => HasLoadedOnce ? $"{RamUsedGB:F1} / {RamTotalGB:F1} GB" : "--";
-    public string DriveText => HasLoadedOnce ? $"{DriveFreeGB:F1} GB 남음 (전체 {DriveTotalGB:F0} GB)" : "--";
+    public string MemoryBannerText => LocalizationManager.Format("Str_MemoryPrefix", RamText);
+    public string DriveText => HasLoadedOnce ? LocalizationManager.Format("Str_Drive_Free", DriveFreeGB, DriveTotalGB) : "--";
     public string ResolutionText => DisplayWidth > 0 ? $"{DisplayWidth} × {DisplayHeight}" : "--";
+    public string ResolutionBannerText => LocalizationManager.Format("Str_ResolutionPrefix", ResolutionText);
     public string RefreshRateText => RefreshRate > 0 ? $"{RefreshRate} Hz" : "--";
-    public string BrightnessText => BrightnessSupported ? $"{Brightness}%" : "지원 안 함";
+    public string BrightnessText => BrightnessSupported ? $"{Brightness}%" : LocalizationManager.Get("Str_Unsupported");
 
     public string PowerModeLabel => PowerMode switch
     {
-        PowerMode.Battery => "최고 전원 효율",
-        PowerMode.Balanced => "균형",
-        PowerMode.Performance => "최고 성능",
-        _ => "균형"
+        PowerMode.Battery => LocalizationManager.Get("Str_Power_Battery"),
+        PowerMode.Balanced => LocalizationManager.Get("Str_Power_Balanced"),
+        PowerMode.Performance => LocalizationManager.Get("Str_Power_Performance"),
+        _ => LocalizationManager.Get("Str_Power_Balanced")
     };
 
-    public string ConservationLabel => ConservationEnabled ? "켜짐" : "꺼짐";
-    public string TouchpadStatusText => !HasLoadedOnce ? "불러오는 중..." : TouchpadReadError.Length > 0 ? $"상태 조회 오류: {TouchpadReadError}" : !TouchpadControlSupported ? "Windows 장치 상태를 확인할 수 없음" : TouchpadEnabled ? "활성화됨" : "비활성화됨";
-    public string CameraStatusText => CameraRaw == 1 ? "활성화됨" : "비활성화됨";
-    public string FnLockStatusText => !HasLoadedOnce ? "불러오는 중..." : !FnLockSupported ? "지원 여부 확인 불가" : FnLockEnabled ? "켜짐" : "꺼짐";
-    public string AlwaysOnUsbStatusText => !HasLoadedOnce ? "불러오는 중..." : !AlwaysOnUsbSupported ? "지원 안 함" : AlwaysOnUsbEnabled ? "켜짐" : "꺼짐";
-    public string HardwareDiagnosticsText => !HasLoadedOnce ? "하드웨어 진단 값을 불러오는 중..." : $"GBMD {GbmdStatusText} · Touchpad 0x{TouchpadRaw:X8} · Camera 0x{CameraRaw:X8} · Fn Lock 0x{FnLockRaw:X8}";
-    public string FnLockVerificationText => !FnLockSupported ? "지원 안 함" : FnLockControlEnabled ? "실기 검증 완료" : "21V0 실기 검증 후 제어 가능";
-    public string AlwaysOnUsbVerificationText => !AlwaysOnUsbSupported ? "지원 안 함" : AlwaysOnUsbControlEnabled ? "실기 검증 완료" : "21V0 실기 검증 후 제어 가능";
+    public string ConservationLabel => LocalizationManager.Get(ConservationEnabled ? "Str_On" : "Str_Off");
+    public string TouchpadStatusText => !HasLoadedOnce
+        ? LocalizationManager.Get("Str_Loading")
+        : TouchpadReadError.Length > 0
+            ? LocalizationManager.Format("Str_Touchpad_ReadError", TouchpadReadError)
+            : !TouchpadControlSupported
+                ? LocalizationManager.Get("Str_Touchpad_Unknown")
+                : LocalizationManager.Get(TouchpadEnabled ? "Str_Enabled" : "Str_Disabled");
+    public string CameraStatusText => LocalizationManager.Get(CameraRaw == 1 ? "Str_Enabled" : "Str_Disabled");
+    public string FnLockStatusText => !HasLoadedOnce
+        ? LocalizationManager.Get("Str_Loading")
+        : !FnLockSupported
+            ? LocalizationManager.Get("Str_FnLock_Unknown")
+            : LocalizationManager.Get(FnLockEnabled ? "Str_On" : "Str_Off");
+    public string AlwaysOnUsbStatusText => !HasLoadedOnce
+        ? LocalizationManager.Get("Str_Loading")
+        : !AlwaysOnUsbSupported
+            ? LocalizationManager.Get("Str_Unsupported")
+            : LocalizationManager.Get(AlwaysOnUsbEnabled ? "Str_On" : "Str_Off");
+    public string HardwareDiagnosticsText => !HasLoadedOnce
+        ? LocalizationManager.Get("Str_HwDiag_Loading")
+        : $"GBMD {GbmdStatusText} · Touchpad 0x{TouchpadRaw:X8} · Camera 0x{CameraRaw:X8} · Fn Lock 0x{FnLockRaw:X8}";
+    public string FnLockVerificationText => !FnLockSupported
+        ? LocalizationManager.Get("Str_Unsupported")
+        : FnLockControlEnabled ? LocalizationManager.Get("Str_VerifiedOnHardware") : LocalizationManager.Get("Str_Needs21V0Verification");
+    public string AlwaysOnUsbVerificationText => !AlwaysOnUsbSupported
+        ? LocalizationManager.Get("Str_Unsupported")
+        : AlwaysOnUsbControlEnabled ? LocalizationManager.Get("Str_VerifiedOnHardware") : LocalizationManager.Get("Str_Needs21V0Verification");
     public string GbmdStatusText => $"0x{GbmdRaw:X8}";
     public string BiosSummaryText => string.IsNullOrEmpty(BiosDate) ? Bios : $"{Bios} ({BiosDate})";
     public string MachineSummaryText => string.IsNullOrEmpty(Model) ? DeviceDisplayName : $"{Manufacturer} {DeviceDisplayName} ({Model})";
@@ -236,6 +266,7 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
     public string? LastRefreshError { get; private set; }
     public bool IsDataStale => LastRefreshError is not null || LastUpdatedUtc is null || DateTimeOffset.UtcNow - LastUpdatedUtc > TimeSpan.FromSeconds(Math.Max(15, _timer.Interval.TotalSeconds * 3));
     public string LastUpdatedText => LastUpdatedUtc?.ToLocalTime().ToString("HH:mm:ss") ?? "--";
+    public string LastUpdatedBannerText => LocalizationManager.Format("Str_LastUpdatedPrefix", LastUpdatedText);
     public bool IsBusyWriting => Volatile.Read(ref _writing) != 0;
     public string? BatteryManufacturer => _batteryStatic?.Manufacturer;
     public string? BatteryDeviceName => _batteryStatic?.DeviceName;
@@ -244,9 +275,10 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
     public string BatteryManufacturerSummaryText => string.Join(" · ", new[] { BatteryManufacturer, BatteryDeviceName, BatteryChemistry }.Where(x => !string.IsNullOrWhiteSpace(x)));
     public double? SmoothedPowerWatts => PowerEstimate.SmoothedChargeWatts is double c ? c : PowerEstimate.SmoothedDischargeWatts is double d ? -d : PowerEstimate.Status == BatteryEtaStatus.Idle ? 0 : null;
     public string BatteryPowerCompactText => SmoothedPowerWatts is double watts ? watts.ToString("+0.0;-0.0;0.0", System.Globalization.CultureInfo.InvariantCulture) + "W" : "--";
+    public string BatteryAvgPowerBannerText => LocalizationManager.Format("Str_Battery_AvgPower", BatteryPowerCompactText);
     public string BatteryEtaText => ConservationEnabled || IsDataStale ? "" : PowerEstimate.FormatEta();
-    public string AdapterPowerText => "지원 안 함 (21V0)";
-    public string BatteryTemperatureText => "센서 미제공";
+    public string AdapterPowerText => LocalizationManager.Get("Str_AdapterPower_Unsupported");
+    public string BatteryTemperatureText => LocalizationManager.Get("Str_BatteryTemp_Unavailable");
     public string EventMonitorStatusText => _monitor.StatusReason;
 
     public IDisposable AcquireConsumer(string name, WidgetMetricKind[]? requestedMetrics = null)
@@ -749,6 +781,7 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
         _timer.Stop();
         _timer.Tick -= OnTick;
         SettingsStore.Changed -= OnSettingsChanged;
+        LocalizationManager.LanguageChanged -= OnLanguageChanged;
         _monitor.SignalReceived -= OnSignal;
         _monitor.Dispose();
         _activeCts?.Cancel();

@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using OpenVantage.Cli;
 using OpenVantage.Hardware;
+using OpenVantage.Localization;
 using OpenVantage.State;
 using OpenVantage.UI;
 using Forms = System.Windows.Forms;
@@ -24,9 +25,12 @@ public partial class App : System.Windows.Application
     private EventWaitHandle? _openEvent;
     private RegisteredWaitHandle? _openWaitHandle;
     private Forms.NotifyIcon? _tray;
+    private Forms.ToolStripMenuItem? _openMenu;
+    private Forms.ToolStripMenuItem? _quickPanelMenu;
     private Forms.ToolStripMenuItem? _overlayMenu;
     private Forms.ToolStripMenuItem? _taskbarMonitorMenu;
     private Forms.ToolStripMenuItem? _disableClickThroughMenu;
+    private Forms.ToolStripMenuItem? _quitMenu;
     private AppState? _state;
     private AutomationEngine? _automation;
     private FlyoutWindow? _flyout;
@@ -77,6 +81,8 @@ public partial class App : System.Windows.Application
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         _state = new AppState();
+        LocalizationManager.Apply(_state.WidgetSettings.Language);
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
         _state.PropertyChanged += OnStatePropertyChanged;
         _state.SettingsStore.Changed += OnWidgetSettingsChanged;
 
@@ -84,7 +90,7 @@ public partial class App : System.Windows.Application
         _automation.ApplyFailed += (_, ex) =>
         {
             AppLogger.Default.Warning("Automation", "Automation apply failed.", ex);
-            _state.ErrorMessage = $"자동화 적용 실패: {ex.Message}";
+            _state.ErrorMessage = LocalizationManager.Format("Str_Power_AutomationFailed", ex.Message);
         };
 
         _openEvent = new EventWaitHandle(false, EventResetMode.AutoReset, OpenEventName);
@@ -185,11 +191,13 @@ public partial class App : System.Windows.Application
     private void InitializeTray(WidgetSettingsData settings)
     {
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("OpenVantage 열기", null, (_, _) => OpenMain());
-        menu.Items.Add("빠른 제어 패널 (Quick Panel)", null, (_, _) => ShowQuickPanel());
+        _openMenu = new Forms.ToolStripMenuItem(LocalizationManager.Get("Str_Tray_OpenApp"), null, (_, _) => OpenMain());
+        menu.Items.Add(_openMenu);
+        _quickPanelMenu = new Forms.ToolStripMenuItem(LocalizationManager.Get("Str_Tray_QuickPanel"), null, (_, _) => ShowQuickPanel());
+        menu.Items.Add(_quickPanelMenu);
         menu.Items.Add(new Forms.ToolStripSeparator());
 
-        _overlayMenu = new Forms.ToolStripMenuItem("Desktop Overlay 표시")
+        _overlayMenu = new Forms.ToolStripMenuItem(LocalizationManager.Get("Str_Tray_ShowOverlay"))
         {
             CheckOnClick = true,
             Checked = settings.DesktopOverlayEnabled
@@ -197,7 +205,7 @@ public partial class App : System.Windows.Application
         _overlayMenu.Click += (_, _) => SetWidgetVisible(_overlayMenu.Checked);
         menu.Items.Add(_overlayMenu);
 
-        _taskbarMonitorMenu = new Forms.ToolStripMenuItem("Taskbar Monitor 표시")
+        _taskbarMonitorMenu = new Forms.ToolStripMenuItem(LocalizationManager.Get("Str_Tray_ShowTaskbar"))
         {
             CheckOnClick = true,
             Checked = settings.TaskbarMonitorEnabled
@@ -205,7 +213,7 @@ public partial class App : System.Windows.Application
         _taskbarMonitorMenu.Click += (_, _) => SetTaskbarMonitorVisible(_taskbarMonitorMenu.Checked);
         menu.Items.Add(_taskbarMonitorMenu);
 
-        _disableClickThroughMenu = new Forms.ToolStripMenuItem("오버레이 클릭 통과 해제")
+        _disableClickThroughMenu = new Forms.ToolStripMenuItem(LocalizationManager.Get("Str_Tray_DisableClickThrough"))
         {
             Visible = settings.OverlayClickThrough,
             Enabled = settings.OverlayClickThrough
@@ -214,7 +222,8 @@ public partial class App : System.Windows.Application
         menu.Items.Add(_disableClickThroughMenu);
 
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("종료", null, (_, _) => Quit());
+        _quitMenu = new Forms.ToolStripMenuItem(LocalizationManager.Get("Str_Tray_Quit"), null, (_, _) => Quit());
+        menu.Items.Add(_quitMenu);
 
         _tray = new Forms.NotifyIcon
         {
@@ -261,6 +270,7 @@ public partial class App : System.Windows.Application
         try
         {
             WidgetSettingsData normalized = settings.Normalize();
+            LocalizationManager.Apply(normalized.Language);
 
             // Keep legacy StartupSettings keys synced for MainWindow compatibility until Wave 4.
             StartupSettings.DesktopWidgetEnabled = normalized.DesktopOverlayEnabled;
@@ -419,9 +429,32 @@ public partial class App : System.Windows.Application
             old?.Dispose();
         }
         string summary = !_state.HasLoadedOnce
-            ? "OpenVantage · 불러오는 중"
-            : $"OpenVantage · {_state.BatteryPercent:F0}% · {(_state.Charging ? "충전 중" : _state.PowerOnline ? "충전 대기" : "배터리 사용")} · 보존 {(_state.ConservationEnabled ? "켜짐" : "꺼짐")} · {_state.RefreshRate}Hz";
+            ? LocalizationManager.Get("Str_Tray_TooltipLoading")
+            : LocalizationManager.Format(
+                "Str_Tray_TooltipFormat",
+                _state.BatteryPercent,
+                _state.Charging
+                    ? LocalizationManager.Get("Str_Battery_Charging")
+                    : _state.PowerOnline
+                        ? LocalizationManager.Get("Str_Battery_Idle")
+                        : LocalizationManager.Get("Str_Battery_OnBattery"),
+                LocalizationManager.Get(_state.ConservationEnabled ? "Str_On" : "Str_Off"),
+                _state.RefreshRate);
         _tray.Text = WindowChrome.ClampTrayTooltip(summary);
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_openMenu is not null) _openMenu.Text = LocalizationManager.Get("Str_Tray_OpenApp");
+            if (_quickPanelMenu is not null) _quickPanelMenu.Text = LocalizationManager.Get("Str_Tray_QuickPanel");
+            if (_overlayMenu is not null) _overlayMenu.Text = LocalizationManager.Get("Str_Tray_ShowOverlay");
+            if (_taskbarMonitorMenu is not null) _taskbarMonitorMenu.Text = LocalizationManager.Get("Str_Tray_ShowTaskbar");
+            if (_disableClickThroughMenu is not null) _disableClickThroughMenu.Text = LocalizationManager.Get("Str_Tray_DisableClickThrough");
+            if (_quitMenu is not null) _quitMenu.Text = LocalizationManager.Get("Str_Tray_Quit");
+            UpdateTray();
+        });
     }
 
     internal void SetWidgetVisible(bool visible)
@@ -454,8 +487,8 @@ public partial class App : System.Windows.Application
     internal string GetTaskbarMonitorStatus() =>
         _taskbarMonitor?.IntegrationStatusText
         ?? (_state?.WidgetSettings.TaskbarMonitorEnabled == true
-            ? "작업 표시줄 오버레이 초기화 중"
-            : "비활성화됨 (공식 트레이 아이콘 사용)");
+            ? LocalizationManager.Get("Str_Widgets_TaskbarInitializing")
+            : LocalizationManager.Get("Str_Widgets_TaskbarDisabled"));
 
     internal void RefreshTray()
     {
@@ -541,6 +574,7 @@ public partial class App : System.Windows.Application
         AppDomain.CurrentDomain.UnhandledException -= OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        LocalizationManager.LanguageChanged -= OnLanguageChanged;
 
         if (_state is not null)
         {

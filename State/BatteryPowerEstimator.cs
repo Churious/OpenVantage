@@ -1,3 +1,5 @@
+using OpenVantage.Localization;
+
 namespace OpenVantage.State;
 
 public enum BatteryEtaStatus { InsufficientData, Discharging, Charging, ConservationActive, Idle, InvalidData }
@@ -8,11 +10,13 @@ public sealed record BatteryPowerEstimate(double? SmoothedChargeWatts, double? S
     public string FormatEta() => Status switch
     {
         BatteryEtaStatus.ConservationActive => "",
-        _ when EstimatedRemaining is TimeSpan remaining => $"약 {FormatDuration(remaining)} 남음",
-        _ when EstimatedTimeToFull is TimeSpan full => $"완충까지 약 {FormatDuration(full)}",
+        _ when EstimatedRemaining is TimeSpan remaining => LocalizationManager.Format("Str_Battery_EtaRemaining", FormatDuration(remaining)),
+        _ when EstimatedTimeToFull is TimeSpan full => LocalizationManager.Format("Str_Battery_EtaToFull", FormatDuration(full)),
         _ => ""
     };
-    private static string FormatDuration(TimeSpan value) => value.TotalHours >= 1 ? $"{(int)value.TotalHours}시간 {value.Minutes}분" : $"{Math.Max(1, value.Minutes)}분";
+    private static string FormatDuration(TimeSpan value) => value.TotalHours >= 1
+        ? LocalizationManager.Format("Str_Duration_HoursMinutes", (int)value.TotalHours, value.Minutes)
+        : LocalizationManager.Format("Str_Duration_Minutes", Math.Max(1, value.Minutes));
 }
 
 public sealed class BatteryPowerEstimator

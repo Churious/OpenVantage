@@ -50,20 +50,20 @@
                   Cursor="Hand">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
-              <TextBlock Text="새로 고침" FontFamily="{StaticResource AppFont}" FontSize="13" VerticalAlignment="Center" />
+              <TextBlock Text="{DynamicResource Str_Refresh}" FontFamily="{StaticResource AppFont}" FontSize="13" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </StackPanel>
 
         <!-- Primary Navigation Items -->
         <StackPanel>
-          <RadioButton x:Name="NavOverview" Content="Overview" Tag="&#xE80F;" Style="{StaticResource NavItemStyle}" IsChecked="True" Checked="Nav_Checked" />
-          <RadioButton x:Name="NavPower" Content="Power &amp; Battery" Tag="&#xE83F;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
-          <RadioButton x:Name="NavDisplay" Content="Display" Tag="&#xE7F4;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
-          <RadioButton x:Name="NavDevice" Content="Device" Tag="&#xE770;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
-          <RadioButton x:Name="NavWidgets" Content="Widgets" Tag="&#xE74C;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
-          <RadioButton x:Name="NavUpdates" Content="Updates" Tag="&#xE895;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
-          <RadioButton x:Name="NavSettings" Content="Settings" Tag="&#xE713;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
+          <RadioButton x:Name="NavOverview" Content="{DynamicResource Str_Nav_Overview}" Tag="&#xE80F;" Style="{StaticResource NavItemStyle}" IsChecked="True" Checked="Nav_Checked" />
+          <RadioButton x:Name="NavPower" Content="{DynamicResource Str_Nav_Power}" Tag="&#xE83F;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
+          <RadioButton x:Name="NavDisplay" Content="{DynamicResource Str_Nav_Display}" Tag="&#xE7F4;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
+          <RadioButton x:Name="NavDevice" Content="{DynamicResource Str_Nav_Device}" Tag="&#xE770;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
+          <RadioButton x:Name="NavWidgets" Content="{DynamicResource Str_Nav_Widgets}" Tag="&#xE74C;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
+          <RadioButton x:Name="NavUpdates" Content="{DynamicResource Str_Nav_Updates}" Tag="&#xE895;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
+          <RadioButton x:Name="NavSettings" Content="{DynamicResource Str_Nav_Settings}" Tag="&#xE713;" Style="{StaticResource NavItemStyle}" Checked="Nav_Checked" />
         </StackPanel>
       </DockPanel>
     </Border>
@@ -93,7 +93,7 @@
 
         <!-- ==================== OVERVIEW ==================== -->
         <StackPanel x:Name="OverviewPage">
-          <TextBlock Text="Overview" Style="{StaticResource PageTitle}" />
+          <TextBlock Text="{DynamicResource Str_Nav_Overview}" Style="{StaticResource PageTitle}" />
 
           <!-- Compact Status Strip -->
           <Grid Margin="0,0,0,6">
@@ -112,8 +112,8 @@
                 <TextBlock Text="&#xE83F;" Style="{StaticResource RowIcon}" FontSize="20" Width="28" Margin="0,0,12,0" />
                 <StackPanel Grid.Column="1">
                   <DockPanel>
-                    <TextBlock Text="배터리" Style="{StaticResource RowDescription}" Margin="0" />
-                    <TextBlock Text="{Binding Mode=OneWay, Path=BatteryCyclesText, StringFormat=사이클 {0}}"
+                    <TextBlock Text="{DynamicResource Str_Battery}" Style="{StaticResource RowDescription}" Margin="0" />
+                    <TextBlock Text="{Binding Mode=OneWay, Path=BatteryCyclesBannerText}"
                                Style="{StaticResource TabularMetricText}"
                                FontSize="11"
                                Foreground="{DynamicResource TertiaryTextBrush}"
@@ -152,7 +152,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xE9D9;" Style="{StaticResource RowIcon}" FontSize="20" Width="28" Margin="0,0,12,0" />
                 <StackPanel Grid.Column="1">
-                  <TextBlock Text="CPU / 메모리" Style="{StaticResource RowDescription}" Margin="0" />
+                  <TextBlock Text="{DynamicResource Str_Overview_CpuMemory}" Style="{StaticResource RowDescription}" Margin="0" />
                   <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
                     <TextBlock Text="{Binding Mode=OneWay, Path=CpuText}"
                                Style="{StaticResource TabularMetricText}"
@@ -165,7 +165,7 @@
                                VerticalAlignment="Bottom"
                                Margin="6,0,0,3" />
                   </StackPanel>
-                  <TextBlock Text="{Binding Mode=OneWay, Path=RamText, StringFormat=메모리 {0}}"
+                  <TextBlock Text="{Binding Mode=OneWay, Path=MemoryBannerText}"
                              Style="{StaticResource TabularMetricText}"
                              FontSize="12"
                              Foreground="{DynamicResource SecondaryTextBrush}"
@@ -175,7 +175,7 @@
             </Border>
           </Grid>
 
-          <TextBlock Text="빠른 설정" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Overview_QuickSettings}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -186,8 +186,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE945;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="Windows 전원 모드" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="Windows 11 전원 오버레이 효율과 성능 균형을 조정합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_QuickPanel_WindowsPower}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Overview_PowerDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <ComboBox x:Name="OverviewPowerCombo" Grid.Column="2" Width="180" VerticalAlignment="Center" SelectionChanged="PowerMode_SelectionChanged" />
             </Grid>
@@ -202,8 +202,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xEA18;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="배터리 보존 모드" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="전원 연결 시 최대 충전량을 제한해 배터리 수명을 보호합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Overview_ConservationTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Overview_ConservationDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <CheckBox x:Name="OverviewConservationToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="Conservation_Click" />
             </Grid>
@@ -218,8 +218,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE7F4;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="화면 주사율" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="{Binding Mode=OneWay, Path=ResolutionText, StringFormat=현재 해상도 {0}}" Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_QuickPanel_RefreshRate}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{Binding Mode=OneWay, Path=ResolutionBannerText}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <ComboBox x:Name="OverviewRefreshCombo" Grid.Column="2" Width="130" VerticalAlignment="Center" SelectionChanged="RefreshRate_SelectionChanged" />
             </Grid>
@@ -228,12 +228,12 @@
 
         <!-- ==================== POWER & BATTERY ==================== -->
         <StackPanel x:Name="PowerPage" Visibility="Collapsed">
-          <TextBlock Text="Power &amp; Battery" Style="{StaticResource PageTitle}" />
+          <TextBlock Text="{DynamicResource Str_Nav_Power}" Style="{StaticResource PageTitle}" />
 
           <StackPanel Orientation="Horizontal">
-            <TextBlock Text="배터리 상태 및 상세 정보" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
+            <TextBlock Text="{DynamicResource Str_Power_BatterySection}" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
             <Border Style="{StaticResource ReadOnlyBadge}" Margin="8,4,0,8">
-              <TextBlock Text="읽기 전용" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+              <TextBlock Text="{DynamicResource Str_ReadOnly}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
             </Border>
           </StackPanel>
 
@@ -267,7 +267,7 @@
                            FontSize="24"
                            FontWeight="SemiBold"
                            HorizontalAlignment="Right" />
-                <TextBlock Text="{Binding Mode=OneWay, Path=BatteryPowerCompactText, StringFormat=평균 {0}}"
+                <TextBlock Text="{Binding Mode=OneWay, Path=BatteryAvgPowerBannerText}"
                            Style="{StaticResource TabularMetricText}"
                            FontSize="11.5"
                            Foreground="{DynamicResource SecondaryTextBrush}"
@@ -282,7 +282,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="배터리 제조사 및 모델" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Power_Manufacturer}" Style="{StaticResource RowTitle}" />
               <TextBlock x:Name="BatteryManufacturerText"
                          Grid.Column="1"
                          Text="{Binding Mode=OneWay, Path=BatteryManufacturerSummaryText}"
@@ -296,7 +296,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="만충 용량" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Power_FullCapacity}" Style="{StaticResource RowTitle}" />
               <TextBlock Grid.Column="1"
                          Text="{Binding Mode=OneWay, Path=BatteryCapacityText}"
                          Style="{StaticResource TabularMetricText}"
@@ -311,7 +311,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="충전 사이클" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Power_ChargeCycles}" Style="{StaticResource RowTitle}" />
               <TextBlock Grid.Column="1"
                          Text="{Binding Mode=OneWay, Path=BatteryCyclesText}"
                          Style="{StaticResource TabularMetricText}"
@@ -327,8 +327,8 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="어댑터 정격 전력" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="21V0 ACPIVPC에서 어댑터 와트 수 센서를 노출하지 않습니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Power_AdapterWattage}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Power_AdapterWattageDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <TextBlock Grid.Column="1" Text="{Binding Mode=OneWay, Path=AdapterPowerText}" Style="{StaticResource RowValue}" />
             </Grid>
@@ -341,14 +341,14 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="배터리 온도" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="표준 WMI 배터리 경로에 온도 센서가 제공되지 않습니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Power_BatteryTemp}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Power_BatteryTempDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <TextBlock Grid.Column="1" Text="{Binding Mode=OneWay, Path=BatteryTemperatureText}" Style="{StaticResource RowValue}" />
             </Grid>
           </Border>
 
-          <TextBlock Text="Windows 전원 및 충전 제어" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Power_ControlSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -359,8 +359,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xEA18;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="배터리 보존 모드 (Conservation Mode)" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="상시 전원 연결 환경에서 배터리 열화를 줄입니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Power_ConservationTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Power_ConservationDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <CheckBox x:Name="PowerConservationToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="Conservation_Click" />
             </Grid>
@@ -375,8 +375,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE945;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="급속 충전 (Rapid Charge)" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="배터리를 더 빠르게 충전합니다. (보존 모드와 상호 배타적일 수 있음)" Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Power_RapidTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Power_RapidDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <CheckBox x:Name="RapidChargeToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="RapidCharge_Click" />
             </Grid>
@@ -391,14 +391,14 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xEC4A;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="Windows 전원 모드" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="Windows 11 전원 오버레이 모드를 변경합니다. Lenovo 성능 모드(ITS)와는 별도로 관리됩니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_QuickPanel_WindowsPower}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Power_WindowsModeDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <ComboBox x:Name="PowerModeCombo" Grid.Column="2" Width="180" VerticalAlignment="Center" SelectionChanged="PowerMode_SelectionChanged" />
             </Grid>
           </Border>
 
-          <TextBlock Text="Lenovo 성능 모드 (ITS)" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_QuickPanel_LenovoThermal}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -418,14 +418,14 @@
                         VerticalAlignment="Center"
                         IsEnabled="{Binding Mode=OneWay, Path=ThermalModeControlEnabled}"
                         SelectionChanged="ThermalMode_SelectionChanged">
-                <ComboBoxItem Content="지능형 냉각 (Intelligent)" Tag="1" />
-                <ComboBoxItem Content="배터리 절약 (Battery Saving)" Tag="2" />
-                <ComboBoxItem Content="최고 성능 (Extreme)" Tag="3" />
+                <ComboBoxItem Content="{DynamicResource Str_Thermal_IntelligentFull}" Tag="1" />
+                <ComboBoxItem Content="{DynamicResource Str_Thermal_BatteryFull}" Tag="2" />
+                <ComboBoxItem Content="{DynamicResource Str_Thermal_PerformanceFull}" Tag="3" />
               </ComboBox>
             </Grid>
           </Border>
 
-          <TextBlock Text="전원 자동화" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Power_AutomationSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -436,8 +436,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE9F5;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="전원 연결/해제 시 자동 전환" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="AC 전원 연결 또는 배터리 전환 시 지정한 주사율·Windows 전원 모드·백라이트·Lenovo 성능 모드를 적용합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Power_AutomationTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Power_AutomationDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <CheckBox x:Name="AutomationEnabledToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" />
             </Grid>
@@ -445,7 +445,7 @@
 
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-              <TextBlock Text="전원 연결 시 (AC)" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8" />
+              <TextBlock Text="{DynamicResource Str_Power_OnAc}" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8" />
               <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
@@ -457,24 +457,24 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                  <TextBlock Text="주사율" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_QuickPanel_RefreshRate}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="AcRefreshCombo" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                  <TextBlock Text="Windows 전원 모드" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_QuickPanel_WindowsPower}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="AcPowerCombo" />
                 </StackPanel>
                 <StackPanel Grid.Column="4">
-                  <TextBlock Text="키보드 백라이트" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_QuickPanel_KeyboardBacklight}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="AcBacklightCombo" />
                 </StackPanel>
                 <StackPanel Grid.Column="6">
-                  <TextBlock Text="Lenovo 성능 모드" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_Metric_ThermalMode}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="AcThermalCombo" />
                 </StackPanel>
               </Grid>
 
-              <TextBlock Text="배터리 사용 시" FontWeight="SemiBold" FontSize="13" Margin="0,4,0,8" />
+              <TextBlock Text="{DynamicResource Str_Power_OnBattery}" FontWeight="SemiBold" FontSize="13" Margin="0,4,0,8" />
               <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" />
@@ -486,25 +486,25 @@
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                  <TextBlock Text="주사율" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_QuickPanel_RefreshRate}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="BatteryRefreshCombo" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                  <TextBlock Text="Windows 전원 모드" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_QuickPanel_WindowsPower}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="BatteryPowerCombo" />
                 </StackPanel>
                 <StackPanel Grid.Column="4">
-                  <TextBlock Text="키보드 백라이트" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_QuickPanel_KeyboardBacklight}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="BatteryBacklightCombo" />
                 </StackPanel>
                 <StackPanel Grid.Column="6">
-                  <TextBlock Text="Lenovo 성능 모드" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_Metric_ThermalMode}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="BatteryThermalCombo" />
                 </StackPanel>
               </Grid>
 
               <StackPanel Orientation="Horizontal">
-                <Button Content="자동화 규칙 저장" Click="SaveAutomation_Click" Padding="14,6" />
+                <Button Content="{DynamicResource Str_Power_SaveAutomation}" Click="SaveAutomation_Click" Padding="14,6" />
                 <TextBlock x:Name="AutomationSavedText"
                            Text="{Binding Mode=OneWay, Path=StatusMessage}"
                            VerticalAlignment="Center"
@@ -518,12 +518,12 @@
 
         <!-- ==================== DISPLAY ==================== -->
         <StackPanel x:Name="DisplayPage" Visibility="Collapsed">
-          <TextBlock Text="Display" Style="{StaticResource PageTitle}" />
+          <TextBlock Text="{DynamicResource Str_Nav_Display}" Style="{StaticResource PageTitle}" />
 
           <StackPanel Orientation="Horizontal">
-            <TextBlock Text="디스플레이 정보" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
+            <TextBlock Text="{DynamicResource Str_Display_InfoSection}" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
             <Border Style="{StaticResource ReadOnlyBadge}" Margin="8,4,0,8">
-              <TextBlock Text="읽기 전용" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+              <TextBlock Text="{DynamicResource Str_ReadOnly}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
             </Border>
           </StackPanel>
 
@@ -533,7 +533,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="현재 해상도 및 주사율" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Display_CurrentRes}" Style="{StaticResource RowTitle}" />
               <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <TextBlock Text="{Binding Mode=OneWay, Path=ResolutionText}"
                            Style="{StaticResource TabularMetricText}"
@@ -548,7 +548,7 @@
             </Grid>
           </Border>
 
-          <TextBlock Text="디스플레이 설정" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Display_SettingsSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -559,8 +559,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE7F4;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="화면 주사율" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="부드러운 화면(120 Hz) 또는 배터리 절약(60 Hz)을 선택합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_QuickPanel_RefreshRate}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Display_RefreshDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <ComboBox x:Name="DisplayRefreshCombo" Grid.Column="2" Width="130" VerticalAlignment="Center" SelectionChanged="RefreshRate_SelectionChanged" />
             </Grid>
@@ -576,8 +576,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE706;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="내장 디스플레이 밝기" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="WMI를 통해 내장 패널 밝기를 조절합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Display_BrightnessTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Display_BrightnessDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <Slider x:Name="BrightnessSlider"
                       Grid.Column="2"
@@ -600,9 +600,9 @@
 
         <!-- ==================== DEVICE ==================== -->
         <StackPanel x:Name="DevicePage" Visibility="Collapsed">
-          <TextBlock Text="Device" Style="{StaticResource PageTitle}" />
+          <TextBlock Text="{DynamicResource Str_Nav_Device}" Style="{StaticResource PageTitle}" />
 
-          <TextBlock Text="입력 장치 제어" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
+          <TextBlock Text="{DynamicResource Str_Device_InputSection}" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -613,8 +613,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE765;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="키보드 백라이트" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="ACPIVPC 드라이버를 통해 백라이트 단계를 변경합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_QuickPanel_KeyboardBacklight}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_BacklightDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <ComboBox x:Name="BacklightCombo"
                         Grid.Column="2"
@@ -622,14 +622,14 @@
                         VerticalAlignment="Center"
                         IsEnabled="{Binding Mode=OneWay, Path=KeyboardBacklightSupported}"
                         SelectionChanged="Backlight_SelectionChanged">
-                <ComboBoxItem Content="끄기" Tag="0" />
-                <ComboBoxItem Content="약하게" Tag="1" />
-                <ComboBoxItem Content="밝게" Tag="2" />
+                <ComboBoxItem Content="{DynamicResource Str_BacklightOff}" Tag="0" />
+                <ComboBoxItem Content="{DynamicResource Str_BacklightLow}" Tag="1" />
+                <ComboBoxItem Content="{DynamicResource Str_BacklightHigh}" Tag="2" />
               </ComboBox>
             </Grid>
           </Border>
 
-          <TextBlock Text="상태 및 설정" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Device_StatusSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -638,11 +638,11 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="터치패드" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_Touchpad}" Style="{StaticResource RowTitle}" />
                 <TextBlock Text="{Binding Mode=OneWay, Path=TouchpadStatusText}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <Border Grid.Column="1" Style="{StaticResource ReadOnlyBadge}" Margin="0" VerticalAlignment="Center">
-                <TextBlock Text="읽기 전용" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                <TextBlock Text="{DynamicResource Str_ReadOnly}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
               </Border>
             </Grid>
           </Border>
@@ -654,11 +654,11 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="카메라" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_Camera}" Style="{StaticResource RowTitle}" />
                 <TextBlock Text="{Binding Mode=OneWay, Path=CameraStatusText}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <Border Grid.Column="1" Style="{StaticResource ReadOnlyBadge}" Margin="0" VerticalAlignment="Center">
-                <TextBlock Text="읽기 전용" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                <TextBlock Text="{DynamicResource Str_ReadOnly}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
               </Border>
             </Grid>
           </Border>
@@ -677,7 +677,7 @@
                 <StackPanel x:Name="AlwaysOnUsbReadOnlyPanel" Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="{Binding Mode=OneWay, Path=AlwaysOnUsbStatusText}" Style="{StaticResource RowValue}" Margin="0,0,8,0" />
                   <Border Style="{StaticResource ReadOnlyBadge}" Margin="0">
-                    <TextBlock Text="읽기 전용" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                    <TextBlock Text="{DynamicResource Str_ReadOnly}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
                   </Border>
                 </StackPanel>
                 <CheckBox x:Name="AlwaysOnUsbToggle"
@@ -703,7 +703,7 @@
                 <StackPanel x:Name="FnLockReadOnlyPanel" Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="{Binding Mode=OneWay, Path=FnLockStatusText}" Style="{StaticResource RowValue}" Margin="0,0,8,0" />
                   <Border Style="{StaticResource ReadOnlyBadge}" Margin="0">
-                    <TextBlock Text="읽기 전용" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                    <TextBlock Text="{DynamicResource Str_ReadOnly}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
                   </Border>
                 </StackPanel>
                 <CheckBox x:Name="FnLockToggle"
@@ -716,9 +716,9 @@
           </Border>
 
           <StackPanel Orientation="Horizontal">
-            <TextBlock Text="시스템 정보" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{DynamicResource Str_Device_SystemSection}" Style="{StaticResource SectionTitle}" />
             <Border Style="{StaticResource ReadOnlyBadge}">
-              <TextBlock Text="읽기 전용" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+              <TextBlock Text="{DynamicResource Str_ReadOnly}" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
             </Border>
           </StackPanel>
 
@@ -728,7 +728,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="장치 모델" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Device_Model}" Style="{StaticResource RowTitle}" />
               <TextBlock Grid.Column="1" Text="{Binding Mode=OneWay, Path=MachineSummaryText}" Style="{StaticResource RowValue}" />
             </Grid>
           </Border>
@@ -739,7 +739,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="BIOS 버전" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Device_Bios}" Style="{StaticResource RowTitle}" />
               <TextBlock Grid.Column="1" Text="{Binding Mode=OneWay, Path=BiosSummaryText}" Style="{StaticResource RowValue}" />
             </Grid>
           </Border>
@@ -750,7 +750,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <TextBlock Text="시스템 드라이브" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Device_SystemDrive}" Style="{StaticResource RowTitle}" />
               <TextBlock Grid.Column="1"
                          Text="{Binding Mode=OneWay, Path=DriveText}"
                          Style="{StaticResource TabularMetricText}"
@@ -779,18 +779,18 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE895;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="드라이버 및 BIOS 업데이트" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="설치된 Lenovo System Update를 실행합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Device_SystemUpdateTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_SystemUpdateDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <Button Grid.Column="2"
-                      Content="실행"
+                      Content="{DynamicResource Str_Run}"
                       Padding="14,6"
                       IsEnabled="{Binding Mode=OneWay, Path=HasSystemUpdate}"
                       Click="SystemUpdate_Click" />
             </Grid>
           </Border>
 
-          <TextBlock Text="빠른 하드웨어 진단" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Device_DiagSection}" Style="{StaticResource SectionTitle}" />
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
               <Grid>
@@ -800,22 +800,22 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Margin="0,0,16,0">
-                  <TextBlock Text="SSD 및 장치 관리자" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="저장 장치 상태와 장치 관리자 오류를 요청 시 조회합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Device_SsdTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Device_SsdDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
-                <Button x:Name="CancelDiagnosticsButton" Grid.Column="1" Content="취소" Padding="12,6" Margin="0,0,8,0" IsEnabled="False" Click="CancelDiagnostics_Click" />
-                <Button x:Name="RunDiagnosticsButton" Grid.Column="2" Content="진단 실행" Padding="14,6" Click="RunDiagnostics_Click" />
+                <Button x:Name="CancelDiagnosticsButton" Grid.Column="1" Content="{DynamicResource Str_Cancel}" Padding="12,6" Margin="0,0,8,0" IsEnabled="False" Click="CancelDiagnostics_Click" />
+                <Button x:Name="RunDiagnosticsButton" Grid.Column="2" Content="{DynamicResource Str_Device_RunDiag}" Padding="14,6" Click="RunDiagnostics_Click" />
               </Grid>
-              <TextBlock x:Name="DiagnosticsStatus" Text="아직 진단하지 않았습니다." Style="{StaticResource RowDescription}" Margin="0,12,0,0" />
+              <TextBlock x:Name="DiagnosticsStatus" Text="{DynamicResource Str_Device_DiagNotRun}" Style="{StaticResource RowDescription}" Margin="0,12,0,0" />
               <TextBlock x:Name="DiagnosticsDetails" TextWrapping="Wrap" FontFamily="{StaticResource AppFont}" FontSize="12" Margin="0,6,0,0" Visibility="Collapsed" />
-              <TextBlock Text="배터리 건강" Style="{StaticResource RowTitle}" Margin="0,12,0,0" />
+              <TextBlock Text="{DynamicResource Str_Device_BatteryHealth}" Style="{StaticResource RowTitle}" Margin="0,12,0,0" />
               <TextBlock Text="{Binding Mode=OneWay, Path=BatteryCapacityText}" Style="{StaticResource RowDescription}" />
-              <TextBlock Text="{Binding Mode=OneWay, Path=BatteryCyclesText, StringFormat=사이클 {0}}" Style="{StaticResource RowDescription}" />
+              <TextBlock Text="{Binding Mode=OneWay, Path=BatteryCyclesBannerText}" Style="{StaticResource RowDescription}" />
               <TextBlock Text="{Binding Mode=OneWay, Path=BatteryElectricalText}" Style="{StaticResource RowDescription}" />
             </StackPanel>
           </Border>
 
-          <TextBlock Text="하드웨어 확인" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Device_ChecksSection}" Style="{StaticResource SectionTitle}" />
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
               <Grid.ColumnDefinitions>
@@ -823,10 +823,10 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="불량 화소 테스트" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="클릭 또는 Space로 색상을 바꾸고 Esc로 닫습니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Device_PixelTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_PixelDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
-              <Button Grid.Column="1" Content="열기" Padding="14,6" Click="PixelTest_Click" />
+              <Button Grid.Column="1" Content="{DynamicResource Str_Open}" Padding="14,6" Click="PixelTest_Click" />
             </Grid>
           </Border>
           <Border Style="{StaticResource SettingsCard}">
@@ -836,10 +836,10 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="키보드 입력 테스트" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="입력된 키 이름과 가상 키 코드를 표시합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Device_KeyboardTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_KeyboardDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
-              <Button Grid.Column="1" Content="열기" Padding="14,6" Click="KeyboardTest_Click" />
+              <Button Grid.Column="1" Content="{DynamicResource Str_Open}" Padding="14,6" Click="KeyboardTest_Click" />
             </Grid>
           </Border>
           <Border Style="{StaticResource SettingsCard}">
@@ -849,20 +849,20 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="스피커 좌/우 테스트" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="짧은 저음량 톤을 왼쪽, 오른쪽 순서로 재생합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Device_AudioTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_AudioDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
-              <Button x:Name="AudioTestButton" Grid.Column="1" Content="재생" Padding="14,6" Click="AudioTest_Click" />
+              <Button x:Name="AudioTestButton" Grid.Column="1" Content="{DynamicResource Str_Play}" Padding="14,6" Click="AudioTest_Click" />
             </Grid>
           </Border>
         </StackPanel>
 
         <!-- ==================== WIDGETS ==================== -->
         <StackPanel x:Name="WidgetsPage" Visibility="Collapsed">
-          <TextBlock Text="Widgets" Style="{StaticResource PageTitle}" />
+          <TextBlock Text="{DynamicResource Str_Nav_Widgets}" Style="{StaticResource PageTitle}" />
 
           <!-- Activation & Honest Status Card -->
-          <TextBlock Text="활성화 및 상태" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
+          <TextBlock Text="{DynamicResource Str_Widgets_ActivationSection}" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
 
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
@@ -874,8 +874,8 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xE74C;" Style="{StaticResource RowIcon}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="Desktop Overlay 표시" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="바탕화면에 배터리, 전력, CPU, RAM 지표를 표시하는 경량 오버레이를 사용합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ShowOverlayTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ShowOverlayDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="WidgetOverlayEnabledToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="WidgetOverlayEnabled_Click" />
               </Grid>
@@ -890,9 +890,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xE75B;" Style="{StaticResource RowIcon}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="Taskbar Monitor 표시" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ShowTaskbarTitle}" Style="{StaticResource RowTitle}" />
                   <TextBlock x:Name="TaskbarMonitorStatusText"
-                             Text="비활성화됨 (공식 트레이 아이콘 사용)"
+                             Text="{DynamicResource Str_Widgets_TaskbarDisabled}"
                              Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="WidgetTaskbarEnabledToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="WidgetTaskbarEnabled_Click" />
@@ -908,8 +908,8 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xE83F;" Style="{StaticResource RowIcon}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="트레이 아이콘에 배터리 잔량(%) 표시" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="시스템 트레이 아이콘에 현재 배터리 잔량 숫자를 직접 표시합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_TrayPercentTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_TrayPercentDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="WidgetTrayPercentToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="WidgetTrayPercent_Click" />
               </Grid>
@@ -924,11 +924,11 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="&#xE9E9;" Style="{StaticResource RowIcon}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="빠른 제어 패널 (Quick Panel)" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="트레이 아이콘 클릭 또는 아래 버튼으로 빠른 제어 패널을 열 수 있습니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_QuickPanelTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_QuickPanelDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <Button Grid.Column="2"
-                        Content="빠른 제어 패널(Quick Panel) 열기"
+                        Content="{DynamicResource Str_Widgets_OpenQuickPanel}"
                         Padding="12,6"
                         VerticalAlignment="Center"
                         Click="OpenQuickPanel_Click" />
@@ -937,12 +937,12 @@
           </Border>
 
           <!-- Live Widget Preview Card -->
-          <TextBlock Text="실제 설정 반영 미리보기" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Widgets_PreviewSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
               <DockPanel Margin="0,0,0,10">
-                <TextBlock Text="Desktop Overlay 미리보기" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+                <TextBlock Text="{DynamicResource Str_Widgets_OverlayPreviewTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
                 <TextBlock x:Name="WidgetPreviewMetaText"
                            HorizontalAlignment="Right"
                            Style="{StaticResource TabularMetricText}"
@@ -978,7 +978,7 @@
                 </Border>
               </Border>
 
-              <TextBlock Text="Taskbar Monitor 미리보기"
+              <TextBlock Text="{DynamicResource Str_Widgets_TaskbarPreviewTitle}"
                          FontSize="12.5"
                          FontWeight="SemiBold"
                          Foreground="{DynamicResource PrimaryTextBrush}"
@@ -994,7 +994,7 @@
                 <DockPanel LastChildFill="True">
                   <TextBlock x:Name="TaskbarPreviewTrayLabel"
                              DockPanel.Dock="Right"
-                             Text="트레이 영역"
+                             Text="{DynamicResource Str_Widgets_TrayAreaLabel}"
                              FontSize="11"
                              VerticalAlignment="Center"
                              Margin="10,0,0,0" />
@@ -1018,7 +1018,7 @@
           </Border>
 
           <!-- Layout, Metrics & Ordering Card -->
-          <TextBlock Text="레이아웃 및 표시 항목" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Widgets_LayoutSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
@@ -1028,9 +1028,9 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="레이아웃" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_LayoutTitle}" Style="{StaticResource RowTitle}" />
                   <TextBlock x:Name="OverlayLayoutHintText"
-                             Text="Desktop Overlay의 배치 형태를 선택합니다."
+                             Text="{DynamicResource Str_Widgets_LayoutDesc}"
                              Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <ComboBox x:Name="OverlayLayoutCombo"
@@ -1038,9 +1038,9 @@
                           Width="220"
                           VerticalAlignment="Center"
                           SelectionChanged="WidgetLayout_SelectionChanged">
-                  <ComboBoxItem Content="가로형 (28-36 DIP)" Tag="Horizontal" />
-                  <ComboBoxItem Content="세로형 (행 + 진행 막대)" Tag="Vertical" />
-                  <ComboBoxItem Content="초소형 (배터리 중심)" Tag="Compact" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_LayoutHorizontal}" Tag="Horizontal" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_LayoutVertical}" Tag="Vertical" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_LayoutCompact}" Tag="Compact" />
                 </ComboBox>
               </Grid>
 
@@ -1056,7 +1056,7 @@
                 <!-- Desktop Overlay Metrics -->
                 <StackPanel Grid.Column="0">
                   <DockPanel Margin="0,0,0,8">
-                    <TextBlock Text="표시 항목 및 순서 (Desktop Overlay)"
+                    <TextBlock Text="{DynamicResource Str_Widgets_OverlayMetricsTitle}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />
@@ -1081,15 +1081,15 @@
                     </ListBox.ItemTemplate>
                   </ListBox>
                   <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button x:Name="OverlayMetricUpButton" Content="위로" Padding="12,4" Margin="0,0,6,0" Click="OverlayMetricUp_Click" />
-                    <Button x:Name="OverlayMetricDownButton" Content="아래로" Padding="12,4" Click="OverlayMetricDown_Click" />
+                    <Button x:Name="OverlayMetricUpButton" Content="{DynamicResource Str_Up}" Padding="12,4" Margin="0,0,6,0" Click="OverlayMetricUp_Click" />
+                    <Button x:Name="OverlayMetricDownButton" Content="{DynamicResource Str_Down}" Padding="12,4" Click="OverlayMetricDown_Click" />
                   </StackPanel>
                 </StackPanel>
 
                 <!-- Taskbar Monitor Metrics -->
                 <StackPanel Grid.Column="2">
                   <DockPanel Margin="0,0,0,8">
-                    <TextBlock Text="표시 항목 및 순서 (Taskbar Monitor)"
+                    <TextBlock Text="{DynamicResource Str_Widgets_TaskbarMetricsTitle}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />
@@ -1114,8 +1114,8 @@
                     </ListBox.ItemTemplate>
                   </ListBox>
                   <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button x:Name="TaskbarMetricUpButton" Content="위로" Padding="12,4" Margin="0,0,6,0" Click="TaskbarMetricUp_Click" />
-                    <Button x:Name="TaskbarMetricDownButton" Content="아래로" Padding="12,4" Click="TaskbarMetricDown_Click" />
+                    <Button x:Name="TaskbarMetricUpButton" Content="{DynamicResource Str_Up}" Padding="12,4" Margin="0,0,6,0" Click="TaskbarMetricUp_Click" />
+                    <Button x:Name="TaskbarMetricDownButton" Content="{DynamicResource Str_Down}" Padding="12,4" Click="TaskbarMetricDown_Click" />
                   </StackPanel>
                 </StackPanel>
               </Grid>
@@ -1129,7 +1129,7 @@
           </Border>
 
           <!-- Appearance & Monitor Placement Card -->
-          <TextBlock Text="외관 및 모니터 배치" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Widgets_AppearanceSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
@@ -1139,17 +1139,17 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="테마" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="Desktop Overlay와 Taskbar Monitor에 적용할 색 테마를 선택합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ThemeTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ThemeDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <ComboBox x:Name="WidgetThemeCombo"
                           Grid.Column="1"
                           Width="180"
                           VerticalAlignment="Center"
                           SelectionChanged="WidgetTheme_SelectionChanged">
-                  <ComboBoxItem Content="시스템 따름" Tag="System" />
-                  <ComboBoxItem Content="라이트" Tag="Light" />
-                  <ComboBoxItem Content="다크" Tag="Dark" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_ThemeSystem}" Tag="System" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_ThemeLight}" Tag="Light" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_ThemeDark}" Tag="Dark" />
                 </ComboBox>
               </Grid>
 
@@ -1162,8 +1162,8 @@
                   <ColumnDefinition Width="52" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="크기 조절" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="Desktop Overlay 표시 배율을 85%~135% 범위로 조절합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ScaleTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ScaleDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <Slider x:Name="OverlayScaleSlider"
                         Grid.Column="1"
@@ -1193,8 +1193,8 @@
                   <ColumnDefinition Width="52" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="배경 불투명도" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="Desktop Overlay 배경 불투명도를 0%(100% 투명)~100% 범위로 조절합니다. 0%에서는 배경과 테두리가 완전히 투명해집니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_OpacityTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_OpacityDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <Slider x:Name="OverlayOpacitySlider"
                         Grid.Column="1"
@@ -1224,8 +1224,8 @@
                   <ColumnDefinition Width="52" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="꼭짓점 둥글기 (Round)" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="Desktop Overlay 모서리 반경을 0 px(직각)~24 px 범위로 조절합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_CornerRadiusTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_CornerRadiusDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <Slider x:Name="OverlayCornerRadiusSlider"
                         Grid.Column="1"
@@ -1255,8 +1255,8 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="표시 모니터" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="Desktop Overlay를 배치할 모니터를 지정하거나 기본 위치로 되돌립니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_MonitorTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_MonitorDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <ComboBox x:Name="PreferredMonitorCombo"
                           Grid.Column="1"
@@ -1266,7 +1266,7 @@
                           SelectionChanged="PreferredMonitor_SelectionChanged" />
                 <Button x:Name="ResetOverlayPositionButton"
                         Grid.Column="2"
-                        Content="위치 초기화"
+                        Content="{DynamicResource Str_Widgets_ResetPosition}"
                         Padding="12,6"
                         VerticalAlignment="Center"
                         Click="ResetOverlayPosition_Click" />
@@ -1280,26 +1280,26 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="모서리 스냅" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="선택한 화면 모서리에 오버레이를 고정하며, 레이아웃이나 항목 폭이 바뀌어도 해당 모서리를 유지합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_CornerSnapTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_CornerSnapDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <ComboBox x:Name="OverlayCornerSnapCombo"
                           Grid.Column="1"
                           Width="180"
                           VerticalAlignment="Center"
                           SelectionChanged="OverlayCornerSnap_SelectionChanged">
-                  <ComboBoxItem Content="자유 배치" Tag="None" />
-                  <ComboBoxItem Content="좌상단" Tag="TopLeft" />
-                  <ComboBoxItem Content="우상단" Tag="TopRight" />
-                  <ComboBoxItem Content="좌하단" Tag="BottomLeft" />
-                  <ComboBoxItem Content="우하단" Tag="BottomRight" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_CornerNone}" Tag="None" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_CornerTopLeft}" Tag="TopLeft" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_CornerTopRight}" Tag="TopRight" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_CornerBottomLeft}" Tag="BottomLeft" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_CornerBottomRight}" Tag="BottomRight" />
                 </ComboBox>
               </Grid>
             </StackPanel>
           </Border>
 
           <!-- Behavior & Power Policy Card -->
-          <TextBlock Text="동작 및 절전 정책" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Widgets_BehaviorSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
@@ -1309,8 +1309,8 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="항상 위 유지" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="Desktop Overlay를 다른 일반 창 위에 유지합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_TopmostTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_TopmostDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="OverlayTopmostToggle" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OverlayTopmost_Click" />
               </Grid>
@@ -1323,8 +1323,8 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="위치 잠금" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="드래그로 오버레이 위치가 실수로 이동하지 않도록 고정합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_LockTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_LockDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="OverlayLockPositionToggle" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OverlayLockPosition_Click" />
               </Grid>
@@ -1337,8 +1337,8 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="화면 가장자리·모서리 스냅" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="드래그 후 화면 작업 영역 가장자리나 모서리 가까이 놓으면 자동으로 맞춥니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_EdgeSnapTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_EdgeSnapDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="OverlaySnapToEdgesToggle" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OverlaySnapToEdges_Click" />
               </Grid>
@@ -1351,8 +1351,8 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="전체 화면 프로그램 시 자동 숨김" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="동영상·게임 등 전체 화면 앱이 같은 모니터에서 활성화되면 오버레이를 숨깁니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_FullscreenHideTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_FullscreenHideDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="OverlayAutoHideFullscreenToggle" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="OverlayAutoHideFullscreen_Click" />
               </Grid>
@@ -1365,9 +1365,9 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="마우스 클릭 통과 (Click-through)" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="오버레이 위에서의 마우스 클릭을 아래 창으로 그대로 통과시킵니다." Style="{StaticResource RowDescription}" />
-                  <TextBlock Text="클릭 통과 모드에서는 이 화면 또는 트레이 우클릭 메뉴에서 언제든 해제할 수 있습니다."
+                  <TextBlock Text="{DynamicResource Str_Widgets_ClickThroughTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ClickThroughDesc}" Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ClickThroughHint}"
                              Style="{StaticResource RowDescription}"
                              Foreground="{DynamicResource StaleIndicatorBrush}" />
                 </StackPanel>
@@ -1382,8 +1382,8 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="Quick Panel 고정 모드" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="빠른 제어 패널 바깥을 클릭해도 자동으로 닫히지 않도록 유지합니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_QuickPanelPinTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_QuickPanelPinDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <CheckBox x:Name="QuickPanelPinnedToggle" Grid.Column="1" Style="{StaticResource FluentToggleSwitch}" Click="QuickPanelPinned_Click" />
               </Grid>
@@ -1396,17 +1396,17 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="갱신 주기 / 절전 정책" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="활성 UI의 텔레메트리 갱신 간격을 선택합니다. 창이 숨겨지면 불필요한 폴링을 줄입니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_RefreshPolicyTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_RefreshPolicyDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <ComboBox x:Name="RefreshPolicyCombo"
                           Grid.Column="1"
                           Width="180"
                           VerticalAlignment="Center"
                           SelectionChanged="RefreshPolicy_SelectionChanged">
-                  <ComboBoxItem Content="균형 (권장)" Tag="Balanced" />
-                  <ComboBoxItem Content="절전 우선" Tag="PowerSaver" />
-                  <ComboBoxItem Content="빠른 응답" Tag="Responsive" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_RefreshBalanced}" Tag="Balanced" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_RefreshPowerSaver}" Tag="PowerSaver" />
+                  <ComboBoxItem Content="{DynamicResource Str_Widgets_RefreshResponsive}" Tag="Responsive" />
                 </ComboBox>
               </Grid>
 
@@ -1418,12 +1418,12 @@
                   <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                  <TextBlock Text="위젯 설정 초기화" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="레이아웃, 표시 항목, 위치, 테마 및 동작 옵션을 모두 기본값으로 되돌립니다." Style="{StaticResource RowDescription}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ResetAllTitle}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{DynamicResource Str_Widgets_ResetAllDesc}" Style="{StaticResource RowDescription}" />
                 </StackPanel>
                 <Button x:Name="ResetWidgetSettingsButton"
                         Grid.Column="1"
-                        Content="위젯 설정 초기화"
+                        Content="{DynamicResource Str_Widgets_ResetAllButton}"
                         Padding="12,6"
                         VerticalAlignment="Center"
                         Click="ResetWidgetSettings_Click" />
@@ -1434,7 +1434,7 @@
 
         <!-- ==================== UPDATES ==================== -->
         <StackPanel x:Name="UpdatesPage" Visibility="Collapsed">
-          <TextBlock Text="Updates" Style="{StaticResource PageTitle}" />
+          <TextBlock Text="{DynamicResource Str_Nav_Updates}" Style="{StaticResource PageTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -1444,17 +1444,17 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
-                <TextBlock Text="Lenovo 시스템 업데이트" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="사용자가 요청할 때 21V0용 Lenovo 카탈로그를 확인합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Updates_Title}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Updates_Desc}" Style="{StaticResource RowDescription}" />
                 <TextBlock x:Name="UpdatesLastCheckedText"
-                           Text="마지막 확인: 아직 확인하지 않음"
+                           Text="{DynamicResource Str_Updates_LastCheckedNone}"
                            Style="{StaticResource TabularMetricText}"
                            FontSize="11.5"
                            Foreground="{DynamicResource TertiaryTextBrush}"
                            Margin="0,4,0,0" />
               </StackPanel>
-              <Button x:Name="CancelUpdatesButton" Grid.Column="1" Content="취소" Padding="12,6" Margin="0,0,8,0" VerticalAlignment="Center" IsEnabled="False" Click="CancelUpdates_Click" />
-              <Button x:Name="CheckUpdatesButton" Grid.Column="2" Content="업데이트 확인" Padding="14,6" VerticalAlignment="Center" Click="CheckUpdates_Click" />
+              <Button x:Name="CancelUpdatesButton" Grid.Column="1" Content="{DynamicResource Str_Cancel}" Padding="12,6" Margin="0,0,8,0" VerticalAlignment="Center" IsEnabled="False" Click="CancelUpdates_Click" />
+              <Button x:Name="CheckUpdatesButton" Grid.Column="2" Content="{DynamicResource Str_Updates_CheckButton}" Padding="14,6" VerticalAlignment="Center" Click="CheckUpdates_Click" />
             </Grid>
           </Border>
 
@@ -1478,7 +1478,7 @@
             <StackPanel>
               <DockPanel Margin="0,0,0,10">
                 <CheckBox x:Name="UpdatesOnlyAvailableToggle"
-                          Content="업데이트 필요 항목만 보기"
+                          Content="{DynamicResource Str_Updates_OnlyAvailable}"
                           FontFamily="{StaticResource AppFont}"
                           FontSize="13"
                           VerticalAlignment="Center"
@@ -1501,45 +1501,45 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                  <TextBlock Text="상태 필터" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_Updates_StatusFilter}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="UpdatesStatusFilterCombo" SelectionChanged="UpdatesFilter_Changed">
-                    <ComboBoxItem Content="전체" Tag="All" IsSelected="True" />
-                    <ComboBoxItem Content="업데이트 필요" Tag="Available" />
-                    <ComboBoxItem Content="최신" Tag="UpToDate" />
-                    <ComboBoxItem Content="비교 불가" Tag="NotComparable" />
-                    <ComboBoxItem Content="오류" Tag="Error" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_FilterAll}" Tag="All" IsSelected="True" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_FilterAvailable}" Tag="Available" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_FilterUpToDate}" Tag="UpToDate" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_FilterNotComparable}" Tag="NotComparable" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_FilterError}" Tag="Error" />
                   </ComboBox>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                  <TextBlock Text="정렬" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_Updates_Sort}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <ComboBox x:Name="UpdatesSortCombo" SelectionChanged="UpdatesFilter_Changed">
-                    <ComboBoxItem Content="기본" Tag="Default" IsSelected="True" />
-                    <ComboBoxItem Content="이름순" Tag="Name" />
-                    <ComboBoxItem Content="상태순" Tag="Status" />
-                    <ComboBoxItem Content="배포일순" Tag="ReleaseDate" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_SortDefault}" Tag="Default" IsSelected="True" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_SortName}" Tag="Name" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_SortStatus}" Tag="Status" />
+                    <ComboBoxItem Content="{DynamicResource Str_Updates_SortDate}" Tag="ReleaseDate" />
                   </ComboBox>
                 </StackPanel>
 
                 <StackPanel Grid.Column="4">
-                  <TextBlock Text="검색 (제목, 분류, 버전)" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
+                  <TextBlock Text="{DynamicResource Str_Updates_SearchLabel}" Style="{StaticResource RowDescription}" Margin="0,0,0,4" />
                   <TextBox x:Name="UpdatesSearchBox"
                            VerticalContentAlignment="Center"
                            Padding="8,5"
-                           ToolTip="제목, 분류 또는 버전으로 필터링"
+                           ToolTip="{DynamicResource Str_Updates_SearchTooltip}"
                            TextChanged="UpdatesSearchBox_TextChanged" />
                 </StackPanel>
               </Grid>
             </StackPanel>
           </Border>
 
-          <TextBlock x:Name="UpdatesStatus" Text="업데이트 확인은 네트워크 요청을 수행합니다." Style="{StaticResource RowDescription}" Margin="4,6,0,8" />
+          <TextBlock x:Name="UpdatesStatus" Text="{DynamicResource Str_Updates_InitialStatus}" Style="{StaticResource RowDescription}" Margin="4,6,0,8" />
 
           <Border x:Name="UpdatesEmptyBanner"
                   Style="{StaticResource SettingsCard}"
                   Visibility="Collapsed">
             <TextBlock x:Name="UpdatesEmptyText"
-                       Text="조건에 맞는 업데이트 항목이 없습니다."
+                       Text="{DynamicResource Str_Updates_Empty}"
                        Style="{StaticResource RowDescription}"
                        Margin="0" />
           </Border>
@@ -1556,16 +1556,16 @@
                     <StackPanel Margin="0,0,14,0">
                       <TextBlock Text="{Binding Mode=OneWay, Path=Title}" Style="{StaticResource RowTitle}" TextWrapping="Wrap" />
                       <TextBlock Text="{Binding Mode=OneWay, Path=Category}" Style="{StaticResource RowDescription}" />
-                      <TextBlock Text="{Binding Mode=OneWay, Path=Version, StringFormat=버전 {0}}" Style="{StaticResource RowDescription}" />
-                      <TextBlock Text="{Binding Mode=OneWay, Path=ReleaseDate, StringFormat=배포일 {0}}" Style="{StaticResource RowDescription}" />
+                      <TextBlock Text="{Binding Mode=OneWay, Path=Version}" Style="{StaticResource RowDescription}" />
+                      <TextBlock Text="{Binding Mode=OneWay, Path=ReleaseDate}" Style="{StaticResource RowDescription}" />
                       <TextBlock Text="{Binding Mode=OneWay, Path=FileSizeText}" Style="{StaticResource RowDescription}" />
                       <TextBlock Text="{Binding Mode=OneWay, Path=Comparison}" FontWeight="SemiBold" Margin="0,6,0,0" />
                       <TextBlock Text="{Binding Mode=OneWay, Path=Detail}" Style="{StaticResource RowDescription}" />
                       <ProgressBar Height="3" Margin="0,7,0,0" Minimum="0" Maximum="100" Value="{Binding Mode=OneWay, Path=Progress}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                      <Button Content="다운로드" Padding="12,6" Margin="0,0,0,6" IsEnabled="{Binding Mode=OneWay, Path=CanStartDownload}" Click="UpdateDownload_Click" />
-                      <Button Content="설치 파일 열기" Padding="12,6" IsEnabled="{Binding Mode=OneWay, Path=IsDownloaded}" Click="UpdateInstall_Click" />
+                      <Button Content="{DynamicResource Str_Updates_Download}" Padding="12,6" Margin="0,0,0,6" IsEnabled="{Binding Mode=OneWay, Path=CanStartDownload}" Click="UpdateDownload_Click" />
+                      <Button Content="{DynamicResource Str_Updates_OpenInstaller}" Padding="12,6" IsEnabled="{Binding Mode=OneWay, Path=IsDownloaded}" Click="UpdateInstall_Click" />
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -1582,19 +1582,50 @@
               </Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,16,0">
                 <TextBlock Text="Lenovo System Update" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="설치된 공식 도구를 별도로 실행할 수 있습니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Updates_SystemUpdateDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
-              <Button Grid.Column="1" Content="다운로드 폴더 열기" Padding="12,6" Margin="0,0,8,0" Click="OpenDownloads_Click" />
-              <Button Grid.Column="2" Content="System Update 실행" Padding="12,6" IsEnabled="{Binding Mode=OneWay, Path=HasSystemUpdate}" Click="SystemUpdate_Click" />
+              <Button Grid.Column="1" Content="{DynamicResource Str_Updates_OpenDownloads}" Padding="12,6" Margin="0,0,8,0" Click="OpenDownloads_Click" />
+              <Button Grid.Column="2" Content="{DynamicResource Str_Updates_LaunchSystemUpdate}" Padding="12,6" IsEnabled="{Binding Mode=OneWay, Path=HasSystemUpdate}" Click="SystemUpdate_Click" />
             </Grid>
           </Border>
         </StackPanel>
 
         <!-- ==================== SETTINGS ==================== -->
         <StackPanel x:Name="SettingsPage" Visibility="Collapsed">
-          <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+          <TextBlock Text="{DynamicResource Str_Nav_Settings}" Style="{StaticResource PageTitle}" />
 
-          <TextBlock Text="시작 및 트레이" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
+          <TextBlock Text="{DynamicResource Str_Settings_LanguageSection}" Style="{StaticResource SectionTitle}" Margin="2,4,0,8" />
+
+          <Border Style="{StaticResource SettingsCard}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="&#xF2B7;" Style="{StaticResource RowIcon}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="{DynamicResource Str_Settings_LanguageTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Settings_LanguageDesc}" Style="{StaticResource RowDescription}" />
+              </StackPanel>
+              <ComboBox x:Name="AppLanguageCombo"
+                        Grid.Column="2"
+                        Width="180"
+                        VerticalAlignment="Center"
+                        SelectionChanged="AppLanguage_SelectionChanged">
+                <ComboBoxItem Content="{DynamicResource Str_Settings_LanguageSystem}" Tag="System" />
+                <ComboBoxItem Content="English" Tag="English" />
+                <ComboBoxItem Content="한국어" Tag="Korean" />
+                <ComboBoxItem Content="日本語" Tag="Japanese" />
+                <ComboBoxItem Content="简体中文" Tag="ChineseSimplified" />
+                <ComboBoxItem Content="繁體中文" Tag="ChineseTraditional" />
+                <ComboBoxItem Content="Deutsch" Tag="German" />
+                <ComboBoxItem Content="Español" Tag="Spanish" />
+              </ComboBox>
+            </Grid>
+          </Border>
+
+          <TextBlock Text="{DynamicResource Str_Settings_StartupSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -1605,8 +1636,8 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE7E8;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="Windows 시작 시 자동 실행" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="로그인할 때 OpenVantage를 자동으로 실행합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Settings_AutoStartTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Settings_AutoStartDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <CheckBox x:Name="StartupToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="Startup_Click" />
             </Grid>
@@ -1621,14 +1652,14 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE921;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="트레이로 최소화하여 시작" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="시작 시 메인 창을 열지 않고 시스템 트레이에만 상주합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Settings_StartMinTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Settings_StartMinDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <CheckBox x:Name="MinimizedToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="Minimized_Click" />
             </Grid>
           </Border>
 
-          <TextBlock Text="위젯 및 트레이" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Settings_WidgetsSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -1639,14 +1670,14 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE74C;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="Desktop Overlay, Taskbar Monitor 및 트레이 표시" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="레이아웃, 표시 항목 순서, 모니터 배치, 클릭 통과 및 절전 정책은 Widgets 탭에서 설정합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Settings_WidgetsTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Settings_WidgetsDesc}" Style="{StaticResource RowDescription}" />
               </StackPanel>
-              <Button Grid.Column="2" Content="Widgets 열기" Padding="12,6" VerticalAlignment="Center" Click="OpenWidgetsPage_Click" />
+              <Button Grid.Column="2" Content="{DynamicResource Str_Settings_OpenWidgets}" Padding="12,6" VerticalAlignment="Center" Click="OpenWidgetsPage_Click" />
             </Grid>
           </Border>
 
-          <TextBlock Text="진단 및 로그" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Settings_DiagSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -1657,11 +1688,11 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE9D2;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="이벤트 모니터 상태" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Settings_EventMonitorTitle}" Style="{StaticResource RowTitle}" />
                 <TextBlock Text="{Binding Mode=OneWay, Path=EventMonitorStatusText}" Style="{StaticResource RowDescription}" />
               </StackPanel>
               <TextBlock Grid.Column="2"
-                         Text="{Binding Mode=OneWay, Path=LastUpdatedText, StringFormat=마지막 갱신 {0}}"
+                         Text="{Binding Mode=OneWay, Path=LastUpdatedBannerText}"
                          Style="{StaticResource TabularMetricText}"
                          FontSize="12"
                          Foreground="{DynamicResource SecondaryTextBrush}" />
@@ -1677,38 +1708,38 @@
               </Grid.ColumnDefinitions>
               <TextBlock Text="&#xE7C3;" Style="{StaticResource RowIcon}" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
-                <TextBlock Text="진단 보고서 내보내기" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="사용자 경로와 고유 식별자가 제거된 상태 요약 및 최근 로그를 텍스트 파일로 저장합니다." Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Settings_ExportTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Settings_ExportDesc}" Style="{StaticResource RowDescription}" />
                 <TextBlock x:Name="DiagnosticsExportStatusText"
                            Style="{StaticResource RowDescription}"
                            Visibility="Collapsed" />
               </StackPanel>
               <Button x:Name="ExportDiagnosticsButton"
                       Grid.Column="2"
-                      Content="진단 보고서 내보내기"
+                      Content="{DynamicResource Str_Settings_ExportButton}"
                       Padding="12,6"
                       VerticalAlignment="Center"
                       Click="ExportDiagnostics_Click" />
             </Grid>
           </Border>
 
-          <TextBlock Text="Lenovo Vantage 서비스" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Settings_VantageSection}" Style="{StaticResource SectionTitle}" />
           <Border Style="{StaticResource SettingsCard}">
             <StackPanel>
-              <TextBlock Text="Lenovo Vantage 서비스 관리" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{DynamicResource Str_Settings_VantageTitle}" Style="{StaticResource RowTitle}" />
               <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                <TextBlock Text="서비스 상태: " Style="{StaticResource RowDescription}" />
+                <TextBlock Text="{DynamicResource Str_Settings_VantageStatusPrefix}" Style="{StaticResource RowDescription}" />
                 <TextBlock Text="{Binding Mode=OneWay, Path=LenovoServiceStatus}" Style="{StaticResource RowDescription}" />
               </StackPanel>
-              <TextBlock Text="Vantage를 중지하려면 UAC 권한이 필요합니다. OpenVantage 자체는 관리자 권한 없이 실행됩니다." Style="{StaticResource RowDescription}" TextWrapping="Wrap" Margin="0,4,0,12" />
+              <TextBlock Text="{DynamicResource Str_Settings_VantageDesc}" Style="{StaticResource RowDescription}" TextWrapping="Wrap" Margin="0,4,0,12" />
               <StackPanel Orientation="Horizontal">
-                <Button Content="Vantage 서비스 중지 및 비활성화" Click="DisableVantageService_Click" Padding="12,6" Margin="0,0,8,0" />
-                <Button Content="Vantage 서비스 다시 활성화" Click="EnableVantageService_Click" Padding="12,6" />
+                <Button Content="{DynamicResource Str_Settings_VantageDisable}" Click="DisableVantageService_Click" Padding="12,6" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource Str_Settings_VantageEnable}" Click="EnableVantageService_Click" Padding="12,6" />
               </StackPanel>
             </StackPanel>
           </Border>
 
-          <TextBlock Text="애플리케이션 정보" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{DynamicResource Str_Settings_AboutSection}" Style="{StaticResource SectionTitle}" />
 
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
@@ -1720,76 +1751,76 @@
                 <TextBlock Text="OpenVantage" Style="{StaticResource RowTitle}" FontWeight="SemiBold" />
                 <TextBlock Text=".NET 10 WPF · Native Fluent UI · ACPIVPC EnergyDrv" Style="{StaticResource RowDescription}" />
               </StackPanel>
-              <Button Grid.Column="1" Content="앱 종료" Padding="14,6" Click="Quit_Click" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="{DynamicResource Str_Settings_QuitApp}" Padding="14,6" Click="Quit_Click" VerticalAlignment="Center" />
             </Grid>
           </Border>
 
-          <Expander Header="Hardware Verification (Developer)" Margin="0,10,0,0">
+          <Expander Header="{DynamicResource Str_Settings_VerifyHeader}" Margin="0,10,0,0">
             <StackPanel Margin="0,10,0,0">
-              <TextBlock Text="각 검증은 한 기능만 변경한 뒤 readback과 원래 상태 복원을 확인합니다. 실행 전 확인 창에서 승인해야 합니다." Style="{StaticResource RowDescription}" TextWrapping="Wrap" Margin="0,0,0,10" />
+              <TextBlock Text="{DynamicResource Str_Settings_VerifyDesc}" Style="{StaticResource RowDescription}" TextWrapping="Wrap" Margin="0,0,0,10" />
               <TextBlock Text="{Binding Mode=OneWay, Path=HardwareDiagnosticsText}" Style="{StaticResource RowDescription}" TextWrapping="Wrap" Margin="0,0,0,10" />
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Rapid Charge" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyRapidStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyRapidButton" Grid.Column="1" Content="검증" Tag="rapid" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyRapidResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Rapid Charge" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyRapidStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyRapidButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="rapid" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyRapidResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Keyboard Backlight" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyBacklightStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyBacklightButton" Grid.Column="1" Content="검증" Tag="backlight" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyBacklightResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Keyboard Backlight" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyBacklightStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyBacklightButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="backlight" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyBacklightResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Fn Lock" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyFnLockStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyFnLockButton" Grid.Column="1" Content="검증" Tag="fnlock" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyFnLockResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Fn Lock" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyFnLockStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyFnLockButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="fnlock" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyFnLockResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Always-On USB" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyUsbStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyUsbButton" Grid.Column="1" Content="검증" Tag="usb" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyUsbResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Always-On USB" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyUsbStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyUsbButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="usb" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyUsbResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Lenovo Thermal Mode (ITS)" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyThermalStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyThermalButton" Grid.Column="1" Content="검증" Tag="thermal" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyThermalResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Lenovo Thermal Mode (ITS)" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyThermalStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyThermalButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="thermal" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyThermalResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Power Mode" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyPowerStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyPowerButton" Grid.Column="1" Content="검증" Tag="power" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyPowerResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Power Mode" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyPowerStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyPowerButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="power" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyPowerResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Refresh Rate" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyRefreshStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyRefreshButton" Grid.Column="1" Content="검증" Tag="refresh" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyRefreshResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Refresh Rate" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyRefreshStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyRefreshButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="refresh" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyRefreshResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <Border Style="{StaticResource SettingsCard}">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Brightness" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyBrightnessStatus" Style="{StaticResource RowDescription}" Text="현재 상태를 확인하는 중" /></StackPanel>
-                  <Button x:Name="VerifyBrightnessButton" Grid.Column="1" Content="검증" Tag="brightness" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
-                  <TextBlock x:Name="VerifyBrightnessResult" Grid.Column="2" Text="미검증" VerticalAlignment="Center" />
+                  <StackPanel Margin="0,0,12,0"><TextBlock Text="Brightness" Style="{StaticResource RowTitle}" /><TextBlock x:Name="VerifyBrightnessStatus" Style="{StaticResource RowDescription}" Text="{DynamicResource Str_Settings_VerifyChecking}" /></StackPanel>
+                  <Button x:Name="VerifyBrightnessButton" Grid.Column="1" Content="{DynamicResource Str_Settings_VerifyButton}" Tag="brightness" Click="VerifyHardware_Click" Padding="14,6" Margin="8,0" />
+                  <TextBlock x:Name="VerifyBrightnessResult" Grid.Column="2" Text="{DynamicResource Str_Settings_VerifyUnverified}" VerticalAlignment="Center" />
                 </Grid>
               </Border>
               <TextBlock x:Name="VerificationRunStatus" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,8,0,0" />

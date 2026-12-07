@@ -4,9 +4,12 @@
              ThemeMode="System">
   <Application.Resources>
     <ResourceDictionary>
-      <!-- Composite font stack: crisp Windows 11 Latin + native Korean Malgun Gothic fallback (prevents missing □ glyphs) -->
-      <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI, Malgun Gothic</FontFamily>
-      <FontFamily x:Key="AppDisplayFont">Segoe UI Variable Display, Segoe UI, Malgun Gothic</FontFamily>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Resources/Strings.en.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- Composite font stack: crisp Windows 11 Latin + native CJK fallbacks (Korean, Japanese, Chinese) -->
+      <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI, Malgun Gothic, Yu Gothic UI, Microsoft YaHei UI, Microsoft JhengHei UI</FontFamily>
+      <FontFamily x:Key="AppDisplayFont">Segoe UI Variable Display, Segoe UI, Malgun Gothic, Yu Gothic UI, Microsoft YaHei UI, Microsoft JhengHei UI</FontFamily>
       <FontFamily x:Key="IconFont">Segoe Fluent Icons</FontFamily>
       <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
@@ -147,7 +150,7 @@
             <ControlTemplate TargetType="CheckBox">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock x:Name="StateLabel"
-                           Text="꺼짐"
+                           Text="{DynamicResource Str_Off}"
                            FontFamily="{StaticResource AppFont}"
                            FontSize="13"
                            Foreground="{DynamicResource SecondaryTextBrush}"
@@ -171,7 +174,7 @@
               </StackPanel>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                  <Setter TargetName="StateLabel" Property="Text" Value="켜짐" />
+                  <Setter TargetName="StateLabel" Property="Text" Value="{DynamicResource Str_On}" />
                   <Setter TargetName="StateLabel" Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                   <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}" />
                   <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />

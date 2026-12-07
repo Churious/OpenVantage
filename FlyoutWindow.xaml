@@ -29,10 +29,10 @@
           <ToggleButton x:Name="PinToggle"
                         Style="{StaticResource SubtleIconToggleButton}"
                         Content="&#xE718;"
-                        ToolTip="패널 고정"
+                        ToolTip="{DynamicResource Str_QuickPanel_Pin}"
                         Click="Pin_Click"
                         Margin="0,0,4,0" />
-          <Button Content="앱 열기"
+          <Button Content="{DynamicResource Str_QuickPanel_OpenApp}"
                   Style="{StaticResource SubtleIconButton}"
                   Click="OpenApp_Click"
                   Padding="8,4"
@@ -54,7 +54,7 @@
                     Margin="6,0,0,0"
                     VerticalAlignment="Center"
                     Visibility="Collapsed">
-              <TextBlock Text="데이터 지연"
+              <TextBlock Text="{DynamicResource Str_QuickPanel_Stale}"
                          FontSize="10"
                          Foreground="{DynamicResource StaleIndicatorBrush}" />
             </Border>
@@ -103,7 +103,7 @@
                          Foreground="{DynamicResource SecondaryTextBrush}"
                          Margin="0,2,0,0"
                          Visibility="Collapsed" />
-              <TextBlock Text="{Binding Path=BatteryCyclesText, Mode=OneWay, StringFormat=배터리 사이클 {0}}"
+              <TextBlock Text="{Binding Path=BatteryCyclesBannerText, Mode=OneWay}"
                          Style="{StaticResource TabularMetricText}"
                          FontSize="11"
                          Foreground="{DynamicResource TertiaryTextBrush}"
@@ -138,7 +138,7 @@
                          Margin="0,1,0,0" />
             </StackPanel>
             <StackPanel>
-              <TextBlock Text="화면"
+              <TextBlock Text="{DynamicResource Str_QuickPanel_Display}"
                          FontSize="10.5"
                          Foreground="{DynamicResource TertiaryTextBrush}" />
               <TextBlock Text="{Binding Path=RefreshRateText, Mode=OneWay}"
@@ -168,8 +168,8 @@
                        VerticalAlignment="Center"
                        Margin="0,0,9,0" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="보존 모드" FontSize="12" FontWeight="SemiBold" />
-              <TextBlock x:Name="ConservationSubtext" Text="꺼짐" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
+              <TextBlock Text="{DynamicResource Str_QuickPanel_Conservation}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock x:Name="ConservationSubtext" Text="{DynamicResource Str_Off}" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
             </StackPanel>
           </Grid>
         </ToggleButton>
@@ -189,8 +189,8 @@
                        VerticalAlignment="Center"
                        Margin="0,0,9,0" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="급속 충전" FontSize="12" FontWeight="SemiBold" />
-              <TextBlock x:Name="RapidSubtext" Text="꺼짐" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
+              <TextBlock Text="{DynamicResource Str_QuickPanel_RapidCharge}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock x:Name="RapidSubtext" Text="{DynamicResource Str_Off}" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
             </StackPanel>
           </Grid>
         </ToggleButton>
@@ -210,8 +210,8 @@
                        VerticalAlignment="Center"
                        Margin="0,0,9,0" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="Always-On USB" FontSize="12" FontWeight="SemiBold" />
-              <TextBlock x:Name="UsbSubtext" Text="꺼짐" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
+              <TextBlock Text="{DynamicResource Str_QuickPanel_AlwaysOnUsb}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock x:Name="UsbSubtext" Text="{DynamicResource Str_Off}" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
             </StackPanel>
           </Grid>
         </ToggleButton>
@@ -231,8 +231,8 @@
                        VerticalAlignment="Center"
                        Margin="0,0,9,0" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-              <TextBlock Text="키보드 백라이트" FontSize="12" FontWeight="SemiBold" />
-              <TextBlock x:Name="BacklightSubtext" Text="꺼짐" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
+              <TextBlock Text="{DynamicResource Str_QuickPanel_KeyboardBacklight}" FontSize="12" FontWeight="SemiBold" />
+              <TextBlock x:Name="BacklightSubtext" Text="{DynamicResource Str_Off}" FontSize="10.5" Opacity="0.82" Margin="0,1,0,0" />
             </StackPanel>
           </Grid>
         </ToggleButton>
@@ -281,8 +281,8 @@
               <ColumnDefinition Width="154" />
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-              <TextBlock Text="Windows 전원 모드" FontSize="12.5" Foreground="{DynamicResource PrimaryTextBrush}" />
-              <TextBlock Text="Windows 전원 오버레이" FontSize="10.5" Foreground="{DynamicResource TertiaryTextBrush}" />
+              <TextBlock Text="{DynamicResource Str_QuickPanel_WindowsPower}" FontSize="12.5" Foreground="{DynamicResource PrimaryTextBrush}" />
+              <TextBlock Text="{DynamicResource Str_QuickPanel_WindowsPowerSub}" FontSize="10.5" Foreground="{DynamicResource TertiaryTextBrush}" />
             </StackPanel>
             <ComboBox x:Name="PowerSelector"
                       Grid.Column="1"
@@ -298,7 +298,7 @@
               <ColumnDefinition Width="154" />
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-              <TextBlock Text="Lenovo 성능 모드 (ITS)" FontSize="12.5" Foreground="{DynamicResource PrimaryTextBrush}" />
+              <TextBlock Text="{DynamicResource Str_QuickPanel_LenovoThermal}" FontSize="12.5" Foreground="{DynamicResource PrimaryTextBrush}" />
               <TextBlock Text="LenovoProcessManagement" FontSize="10.5" Foreground="{DynamicResource TertiaryTextBrush}" />
             </StackPanel>
             <ComboBox x:Name="ThermalSelector"
@@ -312,7 +312,7 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="154" />
             </Grid.ColumnDefinitions>
-            <TextBlock Text="화면 주사율"
+            <TextBlock Text="{DynamicResource Str_QuickPanel_RefreshRate}"
                        FontSize="12.5"
                        Foreground="{DynamicResource PrimaryTextBrush}"
                        VerticalAlignment="Center"

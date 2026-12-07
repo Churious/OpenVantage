@@ -1,8 +1,10 @@
 using OpenVantage;
 using OpenVantage.Cli;
 using OpenVantage.Hardware;
+using OpenVantage.Localization;
 using OpenVantage.State;
 using OpenVantage.UI;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -492,10 +494,15 @@ try
             $"Smoothed discharge watts must equal moving average 12.0W (got {d3.SmoothedDischargeWatts}).");
         Check(d3.EstimatedRemaining == TimeSpan.FromHours(2.5),
             $"EstimatedRemaining must equal 2.5h (got {d3.EstimatedRemaining}).");
+        LocalizationManager.Apply(AppLanguage.Korean);
         Check(d3.FormatEta() == "약 2시간 30분 남음",
             $"Discharging FormatEta() must format Korean duration cleanly (got '{d3.FormatEta()}').");
+        LocalizationManager.Apply(AppLanguage.English);
+        Check(d3.FormatEta() == "~2h 30m remaining",
+            $"Discharging FormatEta() must format English duration cleanly (got '{d3.FormatEta()}').");
+        LocalizationManager.Apply(AppLanguage.Korean);
 
-        // Charging ETA -> accurate EstimatedTimeToFull + Korean FormatEta()
+        // Charging ETA -> accurate EstimatedTimeToFull + Korean/English FormatEta()
         var chargingEst = new BatteryPowerEstimator(() => t0);
         chargingEst.AddSample(true, true, false, false, 28.0, 0, 15000, 60000, t0);
         chargingEst.AddSample(true, true, false, false, 30.0, 0, 15000, 60000, t0.AddSeconds(5));
@@ -508,6 +515,10 @@ try
             $"EstimatedTimeToFull must equal 1.5h (got {c3.EstimatedTimeToFull}).");
         Check(c3.FormatEta() == "완충까지 약 1시간 30분",
             $"Charging FormatEta() must format Korean charging ETA cleanly (got '{c3.FormatEta()}').");
+        LocalizationManager.Apply(AppLanguage.English);
+        Check(c3.FormatEta() == "~1h 30m until full",
+            $"Charging FormatEta() must format English charging ETA cleanly (got '{c3.FormatEta()}').");
+        LocalizationManager.Apply(AppLanguage.Korean);
 
         // Sub-hour charging ETA formatting check
         var subHourEst = new BatteryPowerEstimator(() => t0);
@@ -516,6 +527,10 @@ try
         var subHour = subHourEst.AddSample(true, true, false, false, 30.0, 0, 45000, 60000, t0.AddSeconds(10));
         Check(subHour.FormatEta() == "완충까지 약 30분",
             $"Sub-hour charging FormatEta() must omit hours cleanly (got '{subHour.FormatEta()}').");
+        LocalizationManager.Apply(AppLanguage.English);
+        Check(subHour.FormatEta() == "~30m until full",
+            $"Sub-hour English charging FormatEta() must omit hours cleanly (got '{subHour.FormatEta()}').");
+        LocalizationManager.Apply(AppLanguage.System);
 
         // Conservation Mode active while charging -> ConservationActive, null ETA, empty FormatEta()
         var consEst = new BatteryPowerEstimator(() => t0);
@@ -793,6 +808,74 @@ try
             throw new InvalidOperationException($"Theme probe failed: {themeProbeError.Message}", themeProbeError);
         foreach (var (ok, message) in themeChecks)
             Check(ok, message);
+
+        // LocalizationManager + all Resources/Strings.*.xaml parity and Language setting round-trip
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.Korean, new CultureInfo("en-US")) == "ko",
+            "Explicit Korean language must resolve to 'ko'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.English, new CultureInfo("ko-KR")) == "en",
+            "Explicit English language must resolve to 'en'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.Japanese, new CultureInfo("en-US")) == "ja",
+            "Explicit Japanese language must resolve to 'ja'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.ChineseSimplified, new CultureInfo("en-US")) == "zh-Hans",
+            "Explicit Simplified Chinese must resolve to 'zh-Hans'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.ChineseTraditional, new CultureInfo("en-US")) == "zh-Hant",
+            "Explicit Traditional Chinese must resolve to 'zh-Hant'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.German, new CultureInfo("en-US")) == "de",
+            "Explicit German language must resolve to 'de'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.Spanish, new CultureInfo("en-US")) == "es",
+            "Explicit Spanish language must resolve to 'es'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.System, new CultureInfo("ko-KR")) == "ko",
+            "System language on ko-KR must resolve to 'ko'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.System, new CultureInfo("ja-JP")) == "ja",
+            "System language on ja-JP must resolve to 'ja'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.System, new CultureInfo("zh-CN")) == "zh-Hans",
+            "System language on zh-CN must resolve to 'zh-Hans'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.System, new CultureInfo("zh-TW")) == "zh-Hant",
+            "System language on zh-TW must resolve to 'zh-Hant'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.System, new CultureInfo("de-DE")) == "de",
+            "System language on de-DE must resolve to 'de'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.System, new CultureInfo("es-ES")) == "es",
+            "System language on es-ES must resolve to 'es'.");
+        Check(LocalizationManager.ResolveCultureCode(AppLanguage.System, new CultureInfo("fr-FR")) == "en",
+            "System language on unsupported locale must fall back to 'en'.");
+
+        var i18nSourceDir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (i18nSourceDir is not null && !File.Exists(Path.Combine(i18nSourceDir.FullName, "OpenVantage.csproj")))
+            i18nSourceDir = i18nSourceDir.Parent;
+        Check(i18nSourceDir is not null, "Localization parity checks must run inside the source tree.");
+        string i18nRepoRoot = i18nSourceDir!.FullName;
+
+        string resourcesDir = Path.Combine(i18nRepoRoot, "Resources");
+        string enStringsPath = Path.Combine(resourcesDir, "Strings.en.xaml");
+        Check(File.Exists(enStringsPath), "Resources/Strings.en.xaml must exist.");
+        XNamespace xNsLocal = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var enKeys = XDocument.Load(enStringsPath).Root!.Elements()
+            .ToDictionary(e => e.Attribute(xNsLocal + "Key")!.Value, e => e.Value, StringComparer.Ordinal);
+        Check(enKeys.Count >= 100, $"Strings.en.xaml must define full UI string table (got {enKeys.Count}).");
+        Check(enKeys.Values.All(v => !string.IsNullOrWhiteSpace(v)), "Strings.en.xaml must not contain empty values.");
+
+        string[] allStringFiles = Directory.GetFiles(resourcesDir, "Strings.*.xaml");
+        Check(allStringFiles.Length >= 7, $"Expected at least 7 language dictionaries (found {allStringFiles.Length}).");
+        foreach (string langFile in allStringFiles)
+        {
+            string fileName = Path.GetFileName(langFile);
+            var langKeys = XDocument.Load(langFile).Root!.Elements()
+                .ToDictionary(e => e.Attribute(xNsLocal + "Key")!.Value, e => e.Value, StringComparer.Ordinal);
+            string[] missing = enKeys.Keys.Except(langKeys.Keys, StringComparer.Ordinal).ToArray();
+            string[] extra = langKeys.Keys.Except(enKeys.Keys, StringComparer.Ordinal).ToArray();
+            Check(missing.Length == 0, $"{fileName} is missing keys: {string.Join(", ", missing)}");
+            Check(extra.Length == 0, $"{fileName} has extra keys not in en: {string.Join(", ", extra)}");
+            Check(langKeys.Values.All(v => !string.IsNullOrWhiteSpace(v)), $"{fileName} must not contain empty values.");
+        }
+
+        // Taskbar Monitor Z-order safety & hit-testable background regression guard
+        Check(MonitorHelper.IsWindowAbove(IntPtr.Zero, IntPtr.Zero), "IsWindowAbove must handle zero handles safely.");
+        string taskbarXaml = File.ReadAllText(Path.Combine(i18nRepoRoot, "TaskbarMonitorWindow.xaml"));
+        Check(taskbarXaml.Contains("#01000000", StringComparison.OrdinalIgnoreCase),
+            "TaskbarMonitorWindow.xaml must use hit-testable transparent background (#01000000) to prevent clicks falling through to Shell_TrayWnd.");
+
+        var badLang = new WidgetSettingsData { Language = (AppLanguage)999 }.Normalize();
+        Check(badLang.Language == AppLanguage.System, "Normalize must coerce invalid AppLanguage enum to System.");
 
         // RecoverBounds: off-screen saved coords recover cleanly onto primary / preferred monitor
         MonitorDescriptor primary = new(@"\\.\DISPLAY1", "Display 1", new WpfRect(0, 0, 1920, 1032), new WpfRect(0, 0, 1920, 1080), new WpfRect(0, 0, 1920, 1032), 96, true);

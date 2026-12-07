@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build & Package Windows (win-x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Resolve Version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = if ("${{ inputs.tag }}" -ne "") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tag.TrimStart('v')
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Build & Run Hardware-Free Verification Suite
+        shell: pwsh
+        run: |
+          dotnet build OpenVantage.csproj -c Release --nologo -warnaserror
+          dotnet build tests\HardwareVerificationChecks\HardwareVerificationChecks.csproj -c Release --nologo -warnaserror
+          .\tests\HardwareVerificationChecks\bin\Release\net10.0-windows\HardwareVerificationChecks.exe
+
+      - name: Publish Single-File Windows Package
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\scripts\publish.ps1 -Version "${{ steps.ver.outputs.version }}"
+          New-Item -ItemType Directory -Force -Path release-artifacts | Out-Null
+          $zipPath = "release-artifacts/OpenVantage-${{ steps.ver.outputs.tag }}-win-x64.zip"
+          Compress-Archive -Path "dist\OpenVantage-win-x64\*" -DestinationPath $zipPath -Force
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path -Leaf $zipPath)" | Set-Content -Path "release-artifacts/SHA256-win-x64.txt" -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: release-artifacts/*
+
+  build-linux:
+    name: Build & Package Linux CLI (linux-x64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Resolve Version
+        id: ver
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="${{ github.ref_name }}"; fi
+          VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Build & Run Cross-Platform Checks
+        run: |
+          dotnet build src/OpenVantage.Core/OpenVantage.Core.csproj -c Release --nologo -warnaserror
+          dotnet build src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -c Release --nologo -warnaserror
+          dotnet run --project tests/CoreAndLinuxChecks/CoreAndLinuxChecks.csproj -c Release
+          dotnet run --project src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -c Release -- validate-profiles profiles
+
+      - name: Publish Linux CLI Archive
+        run: |
+          STAGE="dist/OpenVantage-linux-x64"
+          mkdir -p "$STAGE" release-artifacts
+          dotnet publish src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj \
+            -c Release -r linux-x64 --self-contained false \
+            -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false \
+            -p:Version="${{ steps.ver.outputs.version }}" \
+            -o "$STAGE"
+          cp LICENSE README.md linux/99-openvantage.rules linux/README.md "$STAGE/"
+          cp -r profiles "$STAGE/profiles"
+          ARCHIVE="release-artifacts/OpenVantage-${{ steps.ver.outputs.tag }}-linux-x64.tar.gz"
+          tar -czf "$ARCHIVE" -C "$STAGE" .
+          (cd release-artifacts && sha256sum "$(basename "$ARCHIVE")" > SHA256-linux-x64.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          path: release-artifacts/*
+
+  publish-release:
+    name: Create GitHub Release
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloaded
+
+      - name: Combine Checksums & Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="${{ github.ref_name }}"; fi
+          mkdir -p final-assets
+          cp downloaded/windows-release/*.zip final-assets/
+          cp downloaded/linux-release/*.tar.gz final-assets/
+          cat downloaded/windows-release/SHA256-win-x64.txt downloaded/linux-release/SHA256-linux-x64.txt > final-assets/SHA256SUMS.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" final-assets/* --clobber
+          else
+            gh release create "$TAG" final-assets/* \
+              --title "OpenVantage $TAG" \
+              --generate-notes
+          fi

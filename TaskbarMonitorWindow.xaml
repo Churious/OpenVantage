@@ -17,7 +17,7 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
   <Border x:Name="RootBorder"
-          Background="Transparent"
+          Background="#01000000"
           BorderThickness="0"
           CornerRadius="4"
           Padding="8,3"

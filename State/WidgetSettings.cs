@@ -9,10 +9,12 @@ public enum OverlayCornerSnap { None, TopLeft, TopRight, BottomLeft, BottomRight
 public enum WidgetThemeMode { System, Light, Dark }
 public enum WidgetRefreshPolicy { Balanced, PowerSaver, Responsive }
 public enum WidgetMetricKind { BatteryPercent, BatteryPower, BatteryEta, CpuUsage, RamUsage, RefreshRate, ThermalMode }
+public enum AppLanguage { System, English, Korean, Japanese, ChineseSimplified, ChineseTraditional, German, Spanish }
 
 public sealed record WidgetSettingsData
 {
     public int SchemaVersion { get; init; } = 1;
+    public AppLanguage Language { get; init; } = AppLanguage.System;
     public bool DesktopOverlayEnabled { get; init; }
     public bool TaskbarMonitorEnabled { get; init; }
     public bool TrayIconShowsBatteryPercent { get; init; } = true;
@@ -39,6 +41,7 @@ public sealed record WidgetSettingsData
     public WidgetSettingsData Normalize() => this with
     {
         SchemaVersion = 1,
+        Language = Enum.IsDefined(Language) ? Language : AppLanguage.System,
         OverlayScale = double.IsFinite(OverlayScale) ? Math.Clamp(OverlayScale, .85, 1.35) : 1,
         OverlayOpacity = double.IsFinite(OverlayOpacity) ? Math.Clamp(OverlayOpacity, 0.0, 1.0) : .92,
         OverlayCornerRadius = double.IsFinite(OverlayCornerRadius) ? Math.Clamp(Math.Round(OverlayCornerRadius), 0.0, 24.0) : 16.0,

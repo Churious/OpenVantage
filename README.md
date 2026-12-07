@@ -10,10 +10,14 @@ OpenVantage is a native Windows 11 system utility and tray/widget suite for Leno
   - **Taskbar Monitor**: Non-injecting taskbar-aligned overlay positioned in verified unoccupied taskbar space with automatic hiding and honest fallback to the official system tray icon when taskbar auto-hide, fullscreen apps, or crowded layouts prevent safe placement.
   - **Quick Panel**: Common Windows 11 Quick Settings style flyout opened from Desktop Overlay, Taskbar Monitor, or system tray, exposing verified telemetry, moving-average battery power/ETA, and verified controls only.
   - **Widgets settings & live preview**: Dedicated `Widgets` tab in the main window with immediate persistence (`%LOCALAPPDATA%\OpenVantage\widgets.json`, schema v1) and a live preview reflecting current layout, metrics, order, theme, opacity, and scale.
-- **System management**: Lenovo catalog update checks with search/filter/sort, SHA-256 verification, AC-checked BIOS update dialog, quick hardware diagnostics, AC/battery power automation (including Thermal Mode), explicit UAC-elevated `LenovoVantageService` stop/re-enable helper, centralized `CapabilityRegistry`, and sanitized diagnostic logging (`%LOCALAPPDATA%\OpenVantage\app.log`).
+- **System management**: Lenovo catalog update checks with search/filter/sort, SHA-256 verification, AC-checked BIOS update dialog, quick hardware diagnostics, AC/battery power automation (including Thermal Mode), explicit UAC-elevated `LenovoVantageService` stop/re-enable helper, centralized `CapabilityRegistry`, live multi-language UI (`English`, `한국어`, `日本語`, `简体中文`, `繁體中文`, `Deutsch`, `Español`, automatic OS locale detection), and sanitized diagnostic logging (`%LOCALAPPDATA%\OpenVantage\app.log`).
 - **CLI**: `OpenVantage.Cli.exe` supports `status`, `status --json` (schema v1), `usb`, `thermal`, `power`, `conservation`, `rapid`, `refresh`, `brightness`, `backlight`, `fnlock status`, `touchpad status`, `watch-e8`, and interactive `verify <feature>`.
 
 Fn Lock write control remains gated (firmware ignores `SALS(0x0F)` on `SQCN26WW`); Touchpad and Camera remain read-only; adapter rated wattage (`0x8310215C`) and battery temperature are unavailable on `21V0` and are not fabricated.
+
+## Download
+
+Pre-built Windows (`OpenVantage-*-win-x64.zip`) and Linux CLI (`OpenVantage-*-linux-x64.tar.gz`) archives with `SHA256SUMS.txt` are published on [GitHub Releases](https://github.com/Churious/OpenVantage/releases).
 
 ## Build, test, and package
 

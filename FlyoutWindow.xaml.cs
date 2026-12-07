@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using OpenVantage.Hardware;
+using OpenVantage.Localization;
 using OpenVantage.State;
 using OpenVantage.UI;
 
@@ -31,6 +32,7 @@ public partial class FlyoutWindow : Window
         SyncControls();
 
         _state.PropertyChanged += OnStatePropertyChanged;
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
         SourceInitialized += (_, _) => WindowChrome.ApplyBackdrop(this, isFlyout: true);
         Deactivated += (_, _) =>
         {
@@ -88,8 +90,16 @@ public partial class FlyoutWindow : Window
     private void OnClosed(object? sender, EventArgs e)
     {
         _state.PropertyChanged -= OnStatePropertyChanged;
+        LocalizationManager.LanguageChanged -= OnLanguageChanged;
         ReleaseConsumerLease();
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            PopulateStaticChoices();
+            SyncControls();
+        });
 
     private void ReleaseConsumerLease()
     {
@@ -112,14 +122,14 @@ public partial class FlyoutWindow : Window
         try
         {
             PowerSelector.Items.Clear();
-            PowerSelector.Items.Add(new ComboBoxItem { Content = "최고 전원 효율", Tag = nameof(PowerMode.Battery) });
-            PowerSelector.Items.Add(new ComboBoxItem { Content = "균형", Tag = nameof(PowerMode.Balanced) });
-            PowerSelector.Items.Add(new ComboBoxItem { Content = "최고 성능", Tag = nameof(PowerMode.Performance) });
+            PowerSelector.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Battery"), Tag = nameof(PowerMode.Battery) });
+            PowerSelector.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Balanced"), Tag = nameof(PowerMode.Balanced) });
+            PowerSelector.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Performance"), Tag = nameof(PowerMode.Performance) });
 
             ThermalSelector.Items.Clear();
-            ThermalSelector.Items.Add(new ComboBoxItem { Content = "지능형 냉각", Tag = nameof(LenovoThermalMode.Intelligent) });
-            ThermalSelector.Items.Add(new ComboBoxItem { Content = "배터리 절약", Tag = nameof(LenovoThermalMode.BatterySaving) });
-            ThermalSelector.Items.Add(new ComboBoxItem { Content = "최고 성능", Tag = nameof(LenovoThermalMode.ExtremePerformance) });
+            ThermalSelector.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Thermal_Intelligent"), Tag = nameof(LenovoThermalMode.Intelligent) });
+            ThermalSelector.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Thermal_Battery"), Tag = nameof(LenovoThermalMode.BatterySaving) });
+            ThermalSelector.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Thermal_Performance"), Tag = nameof(LenovoThermalMode.ExtremePerformance) });
         }
         finally
         {
@@ -197,23 +207,29 @@ public partial class FlyoutWindow : Window
             bool conservationSupported = _state.Capabilities.Get(FeatureIds.ConservationMode)?.State != FeatureSupportState.Unsupported;
             ConservationToggle.IsChecked = _state.ConservationEnabled;
             ConservationToggle.IsEnabled = !busy && conservationSupported;
-            ConservationSubtext.Text = !conservationSupported ? "지원 안 함" : (_state.ConservationEnabled ? "켜짐" : "꺼짐");
+            ConservationSubtext.Text = !conservationSupported
+                ? LocalizationManager.Get("Str_Unsupported")
+                : LocalizationManager.Get(_state.ConservationEnabled ? "Str_On" : "Str_Off");
 
             bool rapidSupported = _state.Capabilities.Get(FeatureIds.RapidCharge)?.State != FeatureSupportState.Unsupported;
             RapidToggle.IsChecked = _state.RapidChargeEnabled;
             RapidToggle.IsEnabled = !busy && rapidSupported;
-            RapidSubtext.Text = !rapidSupported ? "지원 안 함" : (_state.RapidChargeEnabled ? "켜짐" : "꺼짐");
+            RapidSubtext.Text = !rapidSupported
+                ? LocalizationManager.Get("Str_Unsupported")
+                : LocalizationManager.Get(_state.RapidChargeEnabled ? "Str_On" : "Str_Off");
 
             UsbToggle.IsChecked = _state.AlwaysOnUsbEnabled;
             UsbToggle.IsEnabled = !busy && _state.AlwaysOnUsbControlEnabled;
             UsbSubtext.Text = !_state.AlwaysOnUsbSupported
-                ? "지원 안 함"
-                : (!_state.AlwaysOnUsbControlEnabled ? "검증 필요" : (_state.AlwaysOnUsbEnabled ? "켜짐" : "꺼짐"));
+                ? LocalizationManager.Get("Str_Unsupported")
+                : (!_state.AlwaysOnUsbControlEnabled
+                    ? LocalizationManager.Get("Str_VerificationNeeded")
+                    : LocalizationManager.Get(_state.AlwaysOnUsbEnabled ? "Str_On" : "Str_Off"));
 
             BacklightToggle.IsChecked = _state.KeyboardBacklightSupported && _state.KeyboardBacklightLevel > 0;
             BacklightToggle.IsEnabled = !busy && _state.KeyboardBacklightSupported;
             BacklightSubtext.Text = !_state.KeyboardBacklightSupported
-                ? "지원 안 함"
+                ? LocalizationManager.Get("Str_Unsupported")
                 : FormatBacklightLevel(_state.KeyboardBacklightLevel);
 
             if (_state.BrightnessSupported)
@@ -247,14 +263,14 @@ public partial class FlyoutWindow : Window
     {
         PinToggle.IsChecked = IsPinned;
         PinToggle.Content = IsPinned ? "\uE840" : "\uE718";
-        PinToggle.ToolTip = IsPinned ? "패널 고정 해제" : "패널 고정";
+        PinToggle.ToolTip = LocalizationManager.Get(IsPinned ? "Str_QuickPanel_Unpin" : "Str_QuickPanel_Pin");
     }
 
     private static string FormatBacklightLevel(int level) => level switch
     {
-        1 => "약하게",
-        2 => "밝게",
-        _ => "꺼짐"
+        1 => LocalizationManager.Get("Str_BacklightLow"),
+        2 => LocalizationManager.Get("Str_BacklightHigh"),
+        _ => LocalizationManager.Get("Str_Off")
     };
 
     private static void SelectTag(System.Windows.Controls.ComboBox box, string tag)

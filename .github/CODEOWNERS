@@ -4,6 +4,9 @@
 # Hardware model profiles (declarative JSON, CI-validated)
 # /profiles/                     @community-model-maintainers
 
+# UI translations (XAML string dictionaries, CI key-parity validated)
+# /Resources/                    @translation-maintainers
+
 # Linux sysfs backend, CLI, and udev rules
 # /src/OpenVantage.Core/Linux/   @linux-maintainers
 # /src/OpenVantage.LinuxCli/     @linux-maintainers

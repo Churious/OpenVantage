@@ -9,6 +9,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using OpenVantage.Hardware;
+using OpenVantage.Localization;
 using OpenVantage.State;
 using OpenVantage.UI;
 
@@ -43,6 +44,7 @@ public partial class DesktopWidgetWindow : Window
         InitializeComponent();
 
         _state.PropertyChanged += OnStatePropertyChanged;
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         _fullscreenTimer.Tick += OnFullscreenTimerTick;
 
@@ -166,10 +168,18 @@ public partial class DesktopWidgetWindow : Window
         _fullscreenTimer.Stop();
         _fullscreenTimer.Tick -= OnFullscreenTimerTick;
         _state.PropertyChanged -= OnStatePropertyChanged;
+        LocalizationManager.LanguageChanged -= OnLanguageChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         _hwndSource?.RemoveHook(WndProc);
         ReleaseConsumerLease();
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            RebuildContent();
+            UpdateTooltip();
+        });
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
@@ -473,20 +483,20 @@ public partial class DesktopWidgetWindow : Window
         switch (kind)
         {
             case WidgetMetricKind.BatteryPercent:
-                label = "배터리";
+                label = LocalizationManager.Get("Str_Battery");
                 value = _state.BatteryPercentText;
                 percent = _state.HasLoadedOnce ? Math.Clamp(_state.BatteryPercent, 0, 100) : 0;
                 progressBrushKey = _state.Charging ? "ChargingBrush" : (_state.ConservationEnabled ? "ConservationBrush" : "AccentBrush");
                 break;
 
             case WidgetMetricKind.BatteryPower:
-                label = _state.Charging ? "충전 전력" : "소비 전력";
+                label = LocalizationManager.Get(_state.Charging ? "Str_Battery_ChargePower" : "Str_Battery_DischargePower");
                 value = _state.BatteryPowerCompactText;
                 break;
 
             case WidgetMetricKind.BatteryEta:
                 if (string.IsNullOrWhiteSpace(_state.BatteryEtaText)) return null;
-                label = "예상 시간";
+                label = LocalizationManager.Get("Str_Battery_EstimatedTime");
                 value = _state.BatteryEtaText;
                 break;
 
@@ -509,13 +519,13 @@ public partial class DesktopWidgetWindow : Window
                 break;
 
             case WidgetMetricKind.RefreshRate:
-                label = "화면 주사율";
+                label = LocalizationManager.Get("Str_QuickPanel_RefreshRate");
                 value = _state.RefreshRateText;
                 break;
 
             case WidgetMetricKind.ThermalMode:
                 if (!_state.ThermalModeSupported) return null;
-                label = "Lenovo 성능";
+                label = LocalizationManager.Get("Str_Metric_ThermalMode");
                 value = FormatThermalShort(_state.ThermalMode);
                 break;
 
@@ -630,9 +640,9 @@ public partial class DesktopWidgetWindow : Window
 
     private static string FormatThermalShort(LenovoThermalMode? mode) => mode switch
     {
-        LenovoThermalMode.Intelligent => "지능형",
-        LenovoThermalMode.BatterySaving => "절약",
-        LenovoThermalMode.ExtremePerformance => "최고 성능",
+        LenovoThermalMode.Intelligent => LocalizationManager.Get("Str_Thermal_Short_Intelligent"),
+        LenovoThermalMode.BatterySaving => LocalizationManager.Get("Str_Thermal_Short_Battery"),
+        LenovoThermalMode.ExtremePerformance => LocalizationManager.Get("Str_Thermal_Short_Performance"),
         _ => "--"
     };
 
@@ -640,23 +650,23 @@ public partial class DesktopWidgetWindow : Window
     {
         var lines = new List<string>
         {
-            $"배터리 {_state.BatteryPercentText} · {_state.BatteryStateText}"
+            $"{LocalizationManager.Get("Str_Battery")} {_state.BatteryPercentText} · {_state.BatteryStateText}"
         };
 
         if (!string.IsNullOrWhiteSpace(_state.BatteryEtaText))
             lines.Add(_state.BatteryEtaText);
 
-        lines.Add($"CPU {_state.CpuText} · RAM {_state.RamText} · 화면 {_state.RefreshRateText}");
+        lines.Add($"CPU {_state.CpuText} · RAM {_state.RamText} · {LocalizationManager.Get("Str_QuickPanel_Display")} {_state.RefreshRateText}");
 
         if (_state.ThermalModeSupported)
-            lines.Add($"Lenovo 성능 모드: {FormatThermalShort(_state.ThermalMode)}");
+            lines.Add($"{LocalizationManager.Get("Str_Metric_ThermalMode")}: {FormatThermalShort(_state.ThermalMode)}");
 
         if (_state.IsDataStale && _state.HasLoadedOnce)
-            lines.Add("일부 센서 데이터가 지연되고 있습니다.");
+            lines.Add(LocalizationManager.Get("Str_Tooltip_Stale"));
 
-        lines.Add(_settings.OverlayLockPosition
-            ? "클릭하여 빠른 제어 패널 열기 (위치 잠김)"
-            : "클릭하여 빠른 제어 패널 열기 · 드래그하여 이동");
+        lines.Add(LocalizationManager.Get(_settings.OverlayLockPosition
+            ? "Str_Tooltip_OverlayLocked"
+            : "Str_Tooltip_OverlayUnlocked"));
 
         RootBorder.ToolTip = string.Join(Environment.NewLine, lines);
     }

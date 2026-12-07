@@ -9,6 +9,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using OpenVantage.Hardware;
+using OpenVantage.Localization;
 using OpenVantage.State;
 using OpenVantage.UI;
 
@@ -23,23 +24,37 @@ public enum TaskbarIntegrationMode
 
 public partial class TaskbarMonitorWindow : Window
 {
+    private static readonly System.Windows.Media.SolidColorBrush HitTestTransparentBrush = CreateHitTestBrush();
+
     private readonly AppState _state;
     private readonly DispatcherTimer _geometryTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _zOrderTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly DispatcherTimer _debounceTimer = new() { Interval = TimeSpan.FromMilliseconds(220) };
 
     private WidgetSettingsData _settings;
     private HwndSource? _hwndSource;
     private IntPtr _hwnd;
     private uint _taskbarCreatedMessage;
+    private MonitorHelper.WinEventDelegate? _foregroundHookDelegate;
+    private IntPtr _foregroundHook;
     private IDisposable? _consumerLease;
     private WidgetMetricKind[] _activeLeaseMetrics = [];
     private CancellationTokenSource? _recoveryCts;
 
     private bool _enabled;
     private bool _closed;
+    private int _consecutiveGapMisses;
     private Rect _lastPlacementPx = Rect.Empty;
     private TaskbarIntegrationMode _integrationMode = TaskbarIntegrationMode.Disabled;
-    private string _integrationStatusText = "비활성화됨 (공식 트레이 아이콘 사용)";
+    private string _integrationStatusText = LocalizationManager.Get("Str_Widgets_TaskbarDisabled");
+
+    private static System.Windows.Media.SolidColorBrush CreateHitTestBrush()
+    {
+        // 1/255 alpha is invisible while preventing clicks between glyphs from passing through to Shell_TrayWnd and covering the overlay.
+        var brush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(1, 0, 0, 0));
+        brush.Freeze();
+        return brush;
+    }
 
     public event EventHandler? StatusChanged;
 
@@ -54,8 +69,10 @@ public partial class TaskbarMonitorWindow : Window
         InitializeComponent();
 
         _state.PropertyChanged += OnStatePropertyChanged;
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         _geometryTimer.Tick += (_, _) => EvaluatePlacement();
+        _zOrderTimer.Tick += (_, _) => EnsureAboveTaskbar();
         _debounceTimer.Tick += (_, _) =>
         {
             _debounceTimer.Stop();
@@ -67,6 +84,7 @@ public partial class TaskbarMonitorWindow : Window
         IsVisibleChanged += OnIsVisibleChanged;
         Closed += OnClosed;
 
+        RootBorder.Background = HitTestTransparentBrush;
         ApplySettings(_settings);
     }
 
@@ -79,17 +97,23 @@ public partial class TaskbarMonitorWindow : Window
         if (!enabled)
         {
             _geometryTimer.Stop();
+            _zOrderTimer.Stop();
             _debounceTimer.Stop();
+            UnregisterForegroundHook();
+            _consecutiveGapMisses = 0;
             _lastPlacementPx = Rect.Empty;
             HideOverlay();
-            UpdateStatus(TaskbarIntegrationMode.Disabled, "비활성화됨 (공식 트레이 아이콘 사용)");
+            UpdateStatus(TaskbarIntegrationMode.Disabled, LocalizationManager.Get("Str_Widgets_TaskbarDisabled"));
             return;
         }
 
         ApplySettings(_state.WidgetSettings);
+        EnsureForegroundHook();
         EvaluatePlacement();
         if (!_geometryTimer.IsEnabled)
             _geometryTimer.Start();
+        if (!_zOrderTimer.IsEnabled)
+            _zOrderTimer.Start();
     }
 
     public void ApplySettings(WidgetSettingsData settings)
@@ -126,7 +150,7 @@ public partial class TaskbarMonitorWindow : Window
         if (!_enabled)
             return;
 
-        UpdateStatus(TaskbarIntegrationMode.HiddenFallbackToTray, "작업 표시줄 재구성 감지 — 공식 트레이 아이콘 폴백 대기 중");
+        UpdateStatus(TaskbarIntegrationMode.HiddenFallbackToTray, LocalizationManager.Get("Str_Widgets_TaskbarRebuilding"));
         CancelRecovery();
         _recoveryCts = new CancellationTokenSource();
         _ = RunTaskbarRecoveryAsync(_recoveryCts.Token);
@@ -196,11 +220,85 @@ public partial class TaskbarMonitorWindow : Window
         _closed = true;
         CancelRecovery();
         _geometryTimer.Stop();
+        _zOrderTimer.Stop();
         _debounceTimer.Stop();
+        UnregisterForegroundHook();
         _state.PropertyChanged -= OnStatePropertyChanged;
+        LocalizationManager.LanguageChanged -= OnLanguageChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         _hwndSource?.RemoveHook(WndProc);
         ReleaseConsumerLease();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_closed) return;
+            RebuildMetrics();
+            UpdateTooltip();
+            if (_enabled)
+                EvaluatePlacement();
+            else
+                UpdateStatus(TaskbarIntegrationMode.Disabled, LocalizationManager.Get("Str_Widgets_TaskbarDisabled"));
+        });
+
+    private void EnsureForegroundHook()
+    {
+        if (_foregroundHook != IntPtr.Zero || _closed)
+            return;
+
+        _foregroundHookDelegate = OnForegroundWindowChanged;
+        _foregroundHook = MonitorHelper.RegisterForegroundHook(_foregroundHookDelegate);
+    }
+
+    private void UnregisterForegroundHook()
+    {
+        if (_foregroundHook != IntPtr.Zero)
+        {
+            MonitorHelper.UnregisterWinEventHook(_foregroundHook);
+            _foregroundHook = IntPtr.Zero;
+        }
+        _foregroundHookDelegate = null;
+    }
+
+    private void OnForegroundWindowChanged(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime)
+    {
+        if (_closed || !_enabled)
+            return;
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_closed || !_enabled)
+                return;
+
+            // Clicking the taskbar or switching windows often elevates Shell_TrayWnd above our topmost overlay.
+            if (IsVisible)
+            {
+                IntPtr taskbarMonitor = MonitorHelper.GetPrimaryTaskbarMonitorHandle();
+                if (MonitorHelper.IsFullscreenAppActiveOnMonitor(taskbarMonitor))
+                {
+                    EvaluatePlacement();
+                    return;
+                }
+                EnsureAboveTaskbar();
+            }
+            else if (_integrationMode == TaskbarIntegrationMode.HiddenFallbackToTray)
+            {
+                EvaluatePlacement();
+            }
+        });
+    }
+
+    private void EnsureAboveTaskbar()
+    {
+        if (_closed || !_enabled || !IsVisible || _hwnd == IntPtr.Zero)
+            return;
+
+        IntPtr taskbarHwnd = MonitorHelper.FindTaskbarWindow();
+        if (taskbarHwnd != IntPtr.Zero && !MonitorHelper.IsWindowAbove(_hwnd, taskbarHwnd))
+        {
+            MonitorHelper.RaiseTopmostNoActivate(_hwnd);
+        }
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -280,6 +378,7 @@ public partial class TaskbarMonitorWindow : Window
 
         if (autoHide)
         {
+            _consecutiveGapMisses = 0;
             _lastPlacementPx = Rect.Empty;
             HideOverlay();
             UpdateStatus(TaskbarIntegrationMode.HiddenFallbackToTray, statusDetail);
@@ -289,20 +388,30 @@ public partial class TaskbarMonitorWindow : Window
         IntPtr taskbarMonitor = MonitorHelper.GetPrimaryTaskbarMonitorHandle();
         if (MonitorHelper.IsFullscreenAppActiveOnMonitor(taskbarMonitor))
         {
+            _consecutiveGapMisses = 0;
             _lastPlacementPx = Rect.Empty;
             HideOverlay();
-            UpdateStatus(TaskbarIntegrationMode.HiddenFallbackToTray, "전체 화면 앱 감지됨 — 오버레이 자동 숨김");
+            UpdateStatus(TaskbarIntegrationMode.HiddenFallbackToTray, LocalizationManager.Get("Str_Widgets_TaskbarFullscreen"));
             return;
         }
 
         if (!safeGapFound || placementPx.IsEmpty)
         {
+            // Tolerate a single transient Win11 taskbar layout glitch while already visible before falling back.
+            if (IsVisible && !_lastPlacementPx.IsEmpty && ++_consecutiveGapMisses < 2)
+            {
+                EnsureAboveTaskbar();
+                return;
+            }
+
+            _consecutiveGapMisses = 0;
             _lastPlacementPx = Rect.Empty;
             HideOverlay();
             UpdateStatus(TaskbarIntegrationMode.HiddenFallbackToTray, statusDetail);
             return;
         }
 
+        _consecutiveGapMisses = 0;
         double scale = dpi / 96.0;
         SizeToContent = SizeToContent.Manual;
         Width = Math.Round(placementPx.Width / scale, 1);
@@ -336,6 +445,10 @@ public partial class TaskbarMonitorWindow : Window
                     (int)Math.Round(placementPx.Height),
                     topmost: true);
             }
+        }
+        else
+        {
+            EnsureAboveTaskbar();
         }
 
         UpdateStatus(TaskbarIntegrationMode.TaskbarAlignedOverlay, statusDetail);
@@ -531,9 +644,9 @@ public partial class TaskbarMonitorWindow : Window
 
     private static string FormatThermalShort(LenovoThermalMode? mode) => mode switch
     {
-        LenovoThermalMode.Intelligent => "지능형",
-        LenovoThermalMode.BatterySaving => "절약",
-        LenovoThermalMode.ExtremePerformance => "최고 성능",
+        LenovoThermalMode.Intelligent => LocalizationManager.Get("Str_Thermal_Short_Intelligent"),
+        LenovoThermalMode.BatterySaving => LocalizationManager.Get("Str_Thermal_Short_Battery"),
+        LenovoThermalMode.ExtremePerformance => LocalizationManager.Get("Str_Thermal_Short_Performance"),
         _ => "--"
     };
 
@@ -541,15 +654,15 @@ public partial class TaskbarMonitorWindow : Window
     {
         var lines = new List<string>
         {
-            $"배터리 {_state.BatteryPercentText} · {_state.BatteryStateText}"
+            $"{LocalizationManager.Get("Str_Battery")} {_state.BatteryPercentText} · {_state.BatteryStateText}"
         };
 
         if (!string.IsNullOrWhiteSpace(_state.BatteryEtaText))
             lines.Add(_state.BatteryEtaText);
 
-        lines.Add($"CPU {_state.CpuText} · RAM {_state.RamText} · 화면 {_state.RefreshRateText}");
+        lines.Add($"CPU {_state.CpuText} · RAM {_state.RamText} · {LocalizationManager.Get("Str_QuickPanel_Display")} {_state.RefreshRateText}");
         lines.Add(_integrationStatusText);
-        lines.Add("클릭하여 빠른 제어 패널 열기");
+        lines.Add(LocalizationManager.Get("Str_Tooltip_TaskbarClick"));
 
         RootBorder.ToolTip = string.Join(Environment.NewLine, lines);
     }
@@ -562,7 +675,7 @@ public partial class TaskbarMonitorWindow : Window
 
     private void Root_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        RootBorder.Background = System.Windows.Media.Brushes.Transparent;
+        RootBorder.Background = HitTestTransparentBrush;
     }
 
     private void Root_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)

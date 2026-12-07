@@ -11,6 +11,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using Microsoft.Win32;
 using OpenVantage.Hardware;
+using OpenVantage.Localization;
 using OpenVantage.State;
 using OpenVantage.UI;
 using MediaBrush = System.Windows.Media.Brush;
@@ -73,15 +74,15 @@ public partial class MainWindow : Window
         return brush;
     }
 
-    private static readonly (WidgetMetricKind Kind, string Label)[] CanonicalWidgetMetrics =
+    private static (WidgetMetricKind Kind, string Label)[] GetCanonicalWidgetMetrics() =>
     [
-        (WidgetMetricKind.BatteryPercent, "배터리 잔량"),
-        (WidgetMetricKind.BatteryPower, "충·방전 전력"),
-        (WidgetMetricKind.BatteryEta, "예상 사용 시간"),
-        (WidgetMetricKind.CpuUsage, "CPU 사용률"),
-        (WidgetMetricKind.RamUsage, "RAM 사용률"),
-        (WidgetMetricKind.RefreshRate, "화면 주사율"),
-        (WidgetMetricKind.ThermalMode, "Lenovo 성능 모드")
+        (WidgetMetricKind.BatteryPercent, LocalizationManager.Get("Str_Metric_BatteryPercent")),
+        (WidgetMetricKind.BatteryPower, LocalizationManager.Get("Str_Metric_BatteryPower")),
+        (WidgetMetricKind.BatteryEta, LocalizationManager.Get("Str_Metric_BatteryEta")),
+        (WidgetMetricKind.CpuUsage, LocalizationManager.Get("Str_Metric_CpuUsage")),
+        (WidgetMetricKind.RamUsage, LocalizationManager.Get("Str_Metric_RamUsage")),
+        (WidgetMetricKind.RefreshRate, LocalizationManager.Get("Str_Metric_RefreshRate")),
+        (WidgetMetricKind.ThermalMode, LocalizationManager.Get("Str_Metric_ThermalMode"))
     ];
 
     private readonly AppState _state;
@@ -121,6 +122,7 @@ public partial class MainWindow : Window
 
         _state.PropertyChanged += OnStatePropertyChanged;
         _state.SettingsStore.Changed += OnWidgetSettingsStoreChanged;
+        LocalizationManager.LanguageChanged += OnLanguageChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
 
         SourceInitialized += (_, _) => WindowChrome.ApplyBackdrop(this, isFlyout: false);
@@ -137,9 +139,24 @@ public partial class MainWindow : Window
             _diagnosticsCts?.Cancel();
             _state.PropertyChanged -= OnStatePropertyChanged;
             _state.SettingsStore.Changed -= OnWidgetSettingsStoreChanged;
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         };
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_closed || !IsInitialized) return;
+            PopulateStaticChoices();
+            PopulateMonitorChoices();
+            LoadAutomationControls();
+            SyncInteractiveControls();
+            _overlayMetricItems.Clear();
+            _taskbarMetricItems.Clear();
+            SyncWidgetSettings();
+            UpdateUpdatesFilterSummary();
+        });
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -219,11 +236,12 @@ public partial class MainWindow : Window
             WidgetTrayPercentToggle.IsChecked = settings.TrayIconShowsBatteryPercent;
 
             SelectTag(OverlayLayoutCombo, settings.OverlayLayout.ToString());
-            OverlayLayoutHintText.Text = settings.OverlayLayout == OverlayLayout.Compact
-                ? "초소형 레이아웃은 배터리 잔량과 충·방전 전력만 표시합니다."
-                : "Desktop Overlay의 배치 형태를 선택합니다.";
+            OverlayLayoutHintText.Text = LocalizationManager.Get(settings.OverlayLayout == OverlayLayout.Compact
+                ? "Str_Widgets_LayoutCompactHint"
+                : "Str_Widgets_LayoutDesc");
 
             SelectTag(WidgetThemeCombo, settings.ThemeMode.ToString());
+            SelectTag(AppLanguageCombo, settings.Language.ToString());
 
             if (Math.Abs(OverlayScaleSlider.Value - settings.OverlayScale) >= 0.005)
                 OverlayScaleSlider.Value = settings.OverlayScale;
@@ -362,36 +380,36 @@ public partial class MainWindow : Window
             foreach (var box in new[] { OverviewPowerCombo, PowerModeCombo })
             {
                 box.Items.Clear();
-                box.Items.Add(new ComboBoxItem { Content = "최고 전원 효율", Tag = nameof(PowerMode.Battery) });
-                box.Items.Add(new ComboBoxItem { Content = "균형", Tag = nameof(PowerMode.Balanced) });
-                box.Items.Add(new ComboBoxItem { Content = "최고 성능", Tag = nameof(PowerMode.Performance) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Battery"), Tag = nameof(PowerMode.Battery) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Balanced"), Tag = nameof(PowerMode.Balanced) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Performance"), Tag = nameof(PowerMode.Performance) });
             }
 
             foreach (var box in new[] { AcPowerCombo, BatteryPowerCombo })
             {
                 box.Items.Clear();
-                box.Items.Add(new ComboBoxItem { Content = "변경 안 함", Tag = "" });
-                box.Items.Add(new ComboBoxItem { Content = "최고 전원 효율", Tag = nameof(PowerMode.Battery) });
-                box.Items.Add(new ComboBoxItem { Content = "균형", Tag = nameof(PowerMode.Balanced) });
-                box.Items.Add(new ComboBoxItem { Content = "최고 성능", Tag = nameof(PowerMode.Performance) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_NoChange"), Tag = "" });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Battery"), Tag = nameof(PowerMode.Battery) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Balanced"), Tag = nameof(PowerMode.Balanced) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Power_Performance"), Tag = nameof(PowerMode.Performance) });
             }
 
             foreach (var box in new[] { AcBacklightCombo, BatteryBacklightCombo })
             {
                 box.Items.Clear();
-                box.Items.Add(new ComboBoxItem { Content = "변경 안 함", Tag = "-1" });
-                box.Items.Add(new ComboBoxItem { Content = "끄기", Tag = "0" });
-                box.Items.Add(new ComboBoxItem { Content = "약하게", Tag = "1" });
-                box.Items.Add(new ComboBoxItem { Content = "밝게", Tag = "2" });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_NoChange"), Tag = "-1" });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_BacklightOff"), Tag = "0" });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_BacklightLow"), Tag = "1" });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_BacklightHigh"), Tag = "2" });
             }
 
             foreach (var box in new[] { AcThermalCombo, BatteryThermalCombo })
             {
                 box.Items.Clear();
-                box.Items.Add(new ComboBoxItem { Content = "변경 안 함", Tag = "" });
-                box.Items.Add(new ComboBoxItem { Content = "지능형 냉각", Tag = nameof(LenovoThermalMode.Intelligent) });
-                box.Items.Add(new ComboBoxItem { Content = "배터리 절약", Tag = nameof(LenovoThermalMode.BatterySaving) });
-                box.Items.Add(new ComboBoxItem { Content = "최고 성능", Tag = nameof(LenovoThermalMode.ExtremePerformance) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_NoChange"), Tag = "" });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Thermal_Intelligent"), Tag = nameof(LenovoThermalMode.Intelligent) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Thermal_Battery"), Tag = nameof(LenovoThermalMode.BatterySaving) });
+                box.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Thermal_Performance"), Tag = nameof(LenovoThermalMode.ExtremePerformance) });
             }
         }
         finally
@@ -407,7 +425,7 @@ public partial class MainWindow : Window
         try
         {
             PreferredMonitorCombo.Items.Clear();
-            PreferredMonitorCombo.Items.Add(new ComboBoxItem { Content = "기본 모니터", Tag = "" });
+            PreferredMonitorCombo.Items.Add(new ComboBoxItem { Content = LocalizationManager.Get("Str_Widgets_DefaultMonitor"), Tag = "" });
             foreach (MonitorDescriptor monitor in MonitorHelper.EnumerateMonitors())
             {
                 PreferredMonitorCombo.Items.Add(new ComboBoxItem
@@ -616,7 +634,7 @@ public partial class MainWindow : Window
                 BuildProfile(enabled, BatteryRefreshCombo, BatteryPowerCombo, BatteryBacklightCombo, BatteryThermalCombo));
             AutomationEngine.Save(settings);
             _state.ErrorMessage = "";
-            _state.StatusMessage = "자동화 규칙이 저장되었습니다.";
+            _state.StatusMessage = LocalizationManager.Get("Str_Power_AutomationSaved");
         }
         catch (Exception ex)
         {
@@ -674,6 +692,16 @@ public partial class MainWindow : Window
             UpdateWidgetSettings(s => s with { ThemeMode = mode });
     }
 
+    private void AppLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingUi || AppLanguageCombo.SelectedItem is not ComboBoxItem item) return;
+        if (Enum.TryParse(item.Tag?.ToString(), out AppLanguage language)
+            && language != _state.WidgetSettings.Language)
+        {
+            UpdateWidgetSettings(s => s with { Language = language });
+        }
+    }
+
     private void OverlayScale_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_syncingUi || !IsLoaded) return;
@@ -722,7 +750,7 @@ public partial class MainWindow : Window
     private void ResetOverlayPosition_Click(object sender, RoutedEventArgs e)
     {
         UpdateWidgetSettings(s => s with { OverlayCornerSnap = OverlayCornerSnap.None, OverlayLeft = null, OverlayTop = null });
-        _state.StatusMessage = "오버레이 위치를 선택한 모니터 기본 위치로 초기화했습니다.";
+        _state.StatusMessage = LocalizationManager.Get("Str_Widgets_ResetPositionDone");
     }
 
     private void OverlayTopmost_Click(object sender, RoutedEventArgs e) =>
@@ -754,8 +782,8 @@ public partial class MainWindow : Window
     {
         if (WpfMessageBox.Show(
                 this,
-                "모든 위젯 및 오버레이 설정을 기본값으로 초기화할까요?",
-                "위젯 설정 초기화",
+                LocalizationManager.Get("Str_Widgets_ResetConfirmBody"),
+                LocalizationManager.Get("Str_Widgets_ResetConfirmTitle"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
@@ -767,7 +795,7 @@ public partial class MainWindow : Window
             _state.SettingsStore.ResetToDefaults();
             WidgetMetricsHintText.Visibility = Visibility.Collapsed;
             _state.ErrorMessage = "";
-            _state.StatusMessage = "위젯 설정을 기본값으로 초기화했습니다.";
+            _state.StatusMessage = LocalizationManager.Get("Str_Widgets_ResetAllDone");
         }
         catch (Exception ex)
         {
@@ -785,7 +813,8 @@ public partial class MainWindow : Window
             ? enabledOrder.Distinct().ToList()
             : [WidgetMetricKind.BatteryPercent];
 
-        if (target.Count == CanonicalWidgetMetrics.Length)
+        var canonicalMetrics = GetCanonicalWidgetMetrics();
+        if (target.Count == canonicalMetrics.Length)
         {
             List<WidgetMetricKind> currentEnabled = target.Where(i => i.IsSelected).Select(i => i.Kind).ToList();
             if (currentEnabled.SequenceEqual(effectiveEnabled))
@@ -798,12 +827,12 @@ public partial class MainWindow : Window
         var added = new HashSet<WidgetMetricKind>();
         foreach (WidgetMetricKind kind in effectiveEnabled)
         {
-            var match = CanonicalWidgetMetrics.FirstOrDefault(m => m.Kind == kind);
+            var match = canonicalMetrics.FirstOrDefault(m => m.Kind == kind);
             if (!string.IsNullOrEmpty(match.Label) && added.Add(kind))
                 target.Add(new WidgetMetricListItem(kind, match.Label, isSelected: true));
         }
 
-        foreach (var (kind, label) in CanonicalWidgetMetrics)
+        foreach (var (kind, label) in canonicalMetrics)
         {
             if (added.Add(kind))
                 target.Add(new WidgetMetricListItem(kind, label, isSelected: false));
@@ -850,7 +879,7 @@ public partial class MainWindow : Window
         {
             cb.IsChecked = true;
             item.IsSelected = true;
-            WidgetMetricsHintText.Text = "최소 1개 이상의 표시 항목을 유지해야 합니다.";
+            WidgetMetricsHintText.Text = LocalizationManager.Get("Str_Widgets_MinOneMetric");
             WidgetMetricsHintText.Visibility = Visibility.Visible;
             return;
         }
@@ -910,17 +939,23 @@ public partial class MainWindow : Window
 
         string layoutLabel = settings.OverlayLayout switch
         {
-            OverlayLayout.Vertical => "세로형",
-            OverlayLayout.Compact => "초소형",
-            _ => "가로형"
+            OverlayLayout.Vertical => LocalizationManager.Get("Str_Widgets_LayoutShortV"),
+            OverlayLayout.Compact => LocalizationManager.Get("Str_Widgets_LayoutShortC"),
+            _ => LocalizationManager.Get("Str_Widgets_LayoutShortH")
         };
         string themeLabel = settings.ThemeMode switch
         {
-            WidgetThemeMode.Light => "라이트",
-            WidgetThemeMode.Dark => "다크",
-            _ => "시스템 따름"
+            WidgetThemeMode.Light => LocalizationManager.Get("Str_Widgets_ThemeLight"),
+            WidgetThemeMode.Dark => LocalizationManager.Get("Str_Widgets_ThemeDark"),
+            _ => LocalizationManager.Get("Str_Widgets_ThemeSystem")
         };
-        WidgetPreviewMetaText.Text = $"{layoutLabel} · {themeLabel} · 크기 {Math.Round(settings.OverlayScale * 100):F0}% · 불투명도 {Math.Round(settings.OverlayOpacity * 100):F0}% · 둥글기 {settings.OverlayCornerRadius:F0}px";
+        WidgetPreviewMetaText.Text = LocalizationManager.Format(
+            "Str_Widgets_PreviewMeta",
+            layoutLabel,
+            themeLabel,
+            Math.Round(settings.OverlayScale * 100),
+            Math.Round(settings.OverlayOpacity * 100),
+            settings.OverlayCornerRadius);
 
         List<WidgetMetricKind> overlayMetrics = settings.OverlayMetrics.Count > 0
             ? settings.OverlayMetrics
@@ -1013,11 +1048,11 @@ public partial class MainWindow : Window
     {
         WidgetMetricKind.BatteryPercent => BuildPreviewBatteryInline(resourceRoot),
         WidgetMetricKind.BatteryPower => CreatePreviewMetricText(_state.BatteryPowerCompactText, 12, FontWeights.Normal, _state.Charging ? "ChargingBrush" : "SecondaryTextBrush"),
-        WidgetMetricKind.BatteryEta => CreatePreviewMetricText(string.IsNullOrWhiteSpace(_state.BatteryEtaText) ? "예상 대기" : _state.BatteryEtaText, 11.5, FontWeights.Normal, "SecondaryTextBrush"),
+        WidgetMetricKind.BatteryEta => CreatePreviewMetricText(string.IsNullOrWhiteSpace(_state.BatteryEtaText) ? "--" : _state.BatteryEtaText, 11.5, FontWeights.Normal, "SecondaryTextBrush"),
         WidgetMetricKind.CpuUsage => CreatePreviewLabeledInline("CPU", _state.CpuText),
         WidgetMetricKind.RamUsage => CreatePreviewLabeledInline("RAM", FormatRamPercentText()),
         WidgetMetricKind.RefreshRate => CreatePreviewMetricText(_state.RefreshRate > 0 ? $"{_state.RefreshRate}Hz" : "--", 12, FontWeights.Normal, "SecondaryTextBrush"),
-        WidgetMetricKind.ThermalMode => CreatePreviewMetricText(_state.ThermalModeSupported ? FormatThermalShort(_state.ThermalMode) : "미지원", 11.5, FontWeights.Normal, "SecondaryTextBrush"),
+        WidgetMetricKind.ThermalMode => CreatePreviewMetricText(_state.ThermalModeSupported ? FormatThermalShort(_state.ThermalMode) : LocalizationManager.Get("Str_Unsupported"), 11.5, FontWeights.Normal, "SecondaryTextBrush"),
         _ => CreatePreviewMetricText("--", 12, FontWeights.Normal, "SecondaryTextBrush")
     };
 
@@ -1054,20 +1089,20 @@ public partial class MainWindow : Window
             switch (kind)
             {
                 case WidgetMetricKind.BatteryPercent:
-                    label = "배터리";
+                    label = LocalizationManager.Get("Str_Battery");
                     value = _state.BatteryPercentText;
                     percent = _state.HasLoadedOnce ? Math.Clamp(_state.BatteryPercent, 0, 100) : 0;
                     barBrushKey = _state.Charging ? "ChargingBrush" : (_state.ConservationEnabled ? "ConservationBrush" : "AccentBrush");
                     break;
 
                 case WidgetMetricKind.BatteryPower:
-                    label = _state.Charging ? "충전 전력" : "소비 전력";
+                    label = LocalizationManager.Get(_state.Charging ? "Str_Battery_ChargePower" : "Str_Battery_DischargePower");
                     value = _state.BatteryPowerCompactText;
                     break;
 
                 case WidgetMetricKind.BatteryEta:
-                    label = "예상 시간";
-                    value = string.IsNullOrWhiteSpace(_state.BatteryEtaText) ? "계산 대기" : _state.BatteryEtaText;
+                    label = LocalizationManager.Get("Str_Battery_EstimatedTime");
+                    value = string.IsNullOrWhiteSpace(_state.BatteryEtaText) ? "--" : _state.BatteryEtaText;
                     break;
 
                 case WidgetMetricKind.CpuUsage:
@@ -1089,13 +1124,13 @@ public partial class MainWindow : Window
                     break;
 
                 case WidgetMetricKind.RefreshRate:
-                    label = "화면 주사율";
+                    label = LocalizationManager.Get("Str_QuickPanel_RefreshRate");
                     value = _state.RefreshRateText;
                     break;
 
                 case WidgetMetricKind.ThermalMode:
-                    label = "Lenovo 성능";
-                    value = _state.ThermalModeSupported ? FormatThermalShort(_state.ThermalMode) : "미지원";
+                    label = LocalizationManager.Get("Str_Metric_ThermalMode");
+                    value = _state.ThermalModeSupported ? FormatThermalShort(_state.ThermalMode) : LocalizationManager.Get("Str_Unsupported");
                     break;
 
                 default:
@@ -1204,9 +1239,9 @@ public partial class MainWindow : Window
 
     private static string FormatThermalShort(LenovoThermalMode? mode) => mode switch
     {
-        LenovoThermalMode.Intelligent => "지능형",
-        LenovoThermalMode.BatterySaving => "절약",
-        LenovoThermalMode.ExtremePerformance => "최고 성능",
+        LenovoThermalMode.Intelligent => LocalizationManager.Get("Str_Thermal_Short_Intelligent"),
+        LenovoThermalMode.BatterySaving => LocalizationManager.Get("Str_Thermal_Short_Battery"),
+        LenovoThermalMode.ExtremePerformance => LocalizationManager.Get("Str_Thermal_Short_Performance"),
         _ => "--"
     };
 
