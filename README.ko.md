@@ -36,7 +36,7 @@ OpenVantage는 Lenovo ACPI 드라이버(`\\.\EnergyDrv`), Windows 배터리 WMI,
 
 ## 주요 기능
 
-- **하드웨어 제어**: 배터리 보호 모드(Conservation Mode), 고속 충전(Rapid Charge), Always-On USB, Lenovo 성능/열 모드, Windows 전원 모드, 디스플레이 주사율, 화면 밝기, 키보드 백라이트(`끄기` / `낮음` / `높음`).
+- **하드웨어 제어**: 배터리 보호 모드(Conservation Mode), 고속 충전(Rapid Charge), 야간 충전 모드(Night Charge), Always-On USB, Lenovo 성능/열 모드, Windows 전원 모드, 디스플레이 주사율, 화면 밝기, 키보드 백라이트(`끄기` / `낮음` / `높음`, 자동 꺼짐, 상태 유지).
 - **데스크톱 오버레이**: 프레임리스 Windows 11 Fluent 텔레메트리 위젯. `가로`·`세로`·`컴팩트` 레이아웃, 고정폭 숫자, 모서리 반경(`0–24 px`), 배경 투명도(`0–100%`), 코너/가장자리 스냅, 위치 잠금, 클릭 통과(트레이/앱에서 해제 가능), 전체 화면 자동 숨김, 멀티 모니터 및 모니터별 DPI 복구를 지원합니다.
 - **작업 표시줄 모니터**: 작업 표시줄에 DLL을 주입하지 않고 검증된 빈 영역에 정렬되는 모니터 위젯입니다. Z-order 자동 복구를 지원하며, 작업 표시줄 자동 숨김·전체 화면·공간 부족 시 시스템 트레이 아이콘으로 안전하게 폴백합니다.
 - **빠른 패널 (Quick Panel)**: 시스템 트레이 아이콘, 데스크톱 오버레이, 작업 표시줄 모니터에서 바로 열리는 Windows 11 빠른 설정 스타일 플라이아웃으로, 이동 평균 배터리 소비 전력/남은 시간과 검증된 토글만 제공합니다.
@@ -51,11 +51,13 @@ OpenVantage는 Lenovo ACPI 드라이버(`\\.\EnergyDrv`), Windows 배터리 WMI,
 | --- | --- | --- |
 | 배터리 보호 모드 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 읽기 / 쓰기 |
 | 고속 충전 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 읽기 / 쓰기 |
+| 야간 충전 모드 | `\\.\EnergyDrv` (`0x83102150` `BNMC`) | 읽기 / 쓰기 |
 | Always-On USB | `\\.\EnergyDrv` (`0x831020E8`) | 읽기 / 쓰기 |
 | Lenovo 성능/열 모드 | `LenovoProcessManagement` SCM | 읽기 / 쓰기 |
 | Windows 전원 모드 | `powrprof.dll` 오버레이 스킴 | 읽기 / 쓰기 |
 | 디스플레이 주사율 및 밝기 | Win32 Display / WMI | 읽기 / 쓰기 |
 | 키보드 백라이트 | `\\.\EnergyDrv` (`끄기` / `낮음` / `높음`) | 읽기 / 쓰기 |
+| 키보드 백라이트 자동 꺼짐 / 상태 유지 | `\\.\EnergyDrv` (`0x83102158` / `0x83102154`) | 읽기 / 쓰기 |
 | 터치패드 및 카메라 | `\\.\EnergyDrv` | 읽기 전용 |
 | Fn Lock | `\\.\EnergyDrv` (`SQCN26WW`에서 `SALS 0x0F` 무시) | 읽기 전용 (쓰기 제한) |
 

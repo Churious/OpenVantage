@@ -36,7 +36,7 @@ OpenVantage 是一款原生 C# / `.NET 10` 工具，直接与联想 ACPI 驱动�
 
 ## 核心功能
 
-- **硬件控制**：电池养护模式（Conservation Mode）、快速充电（Rapid Charge）、关机 USB 供电（Always-On USB）、联想性能/散热模式、Windows 电源模式、屏幕刷新率、面板亮度以及键盘背光（`关` / `低` / `高`）。
+- **硬件控制**：电池养护模式（Conservation Mode）、快速充电（Rapid Charge）、夜间充电模式（Night Charge）、关机 USB 供电（Always-On USB）、联想性能/散热模式、Windows 电源模式、屏幕刷新率、面板亮度以及键盘背光（`关` / `低` / `高`、自动熄灭、记忆状态）。
 - **桌面浮窗（Desktop Overlay）**：无边框 Windows 11 Fluent 风格监控浮窗，支持`横向`、`纵向`、`紧凑`三种布局、等宽数字、自定义圆角（`0–24 px`）、`0–100%` 背景透明度、屏幕四角/边缘吸附、位置锁定、鼠标穿透（支持从托盘或主窗口安全解除）、全屏自动隐藏，以及多显示器与 Per-Monitor DPI 自动恢复。
 - **任务栏监视器（Taskbar Monitor）**：不向任务栏注入 DLL，定位在经过校验的任务栏空白区域中；支持 Z-order 自动恢复，在开启任务栏自动隐藏、全屏应用或任务栏拥挤时自动隐藏并回退到系统托盘图标。
 - **快速面板（Quick Panel）**：可从系统托盘、桌面浮窗或任务栏监视器一键打开的 Windows 11 快速设置风格浮层，提供滑动平均电池功率/剩余时间以及经验证的硬件开关。
@@ -51,11 +51,13 @@ OpenVantage 是一款原生 C# / `.NET 10` 工具，直接与联想 ACPI 驱动�
 | --- | --- | --- |
 | 电池养护模式 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 读 / 写 |
 | 快速充电 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 读 / 写 |
+| 夜间充电模式 | `\\.\EnergyDrv` (`0x83102150` `BNMC`) | 读 / 写 |
 | 关机 USB 供电 | `\\.\EnergyDrv` (`0x831020E8`) | 读 / 写 |
 | 联想性能/散热模式 | `LenovoProcessManagement` SCM | 读 / 写 |
 | Windows 电源模式 | `powrprof.dll` 覆盖方案 | 读 / 写 |
 | 屏幕刷新率与亮度 | Win32 Display / WMI | 读 / 写 |
 | 键盘背光 | `\\.\EnergyDrv` (`关` / `低` / `高`) | 读 / 写 |
+| 键盘背光自动熄灭 / 记忆状态 | `\\.\EnergyDrv` (`0x83102158` / `0x83102154`) | 读 / 写 |
 | 触控板与摄像头状态 | `\\.\EnergyDrv` | 只读 |
 | Fn 锁定 | `\\.\EnergyDrv`（`SQCN26WW` 固件忽略 `SALS 0x0F`） | 只读（禁用写入） |
 

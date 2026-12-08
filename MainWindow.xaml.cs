@@ -337,8 +337,14 @@ public partial class MainWindow : Window
             or nameof(AppState.PowerMode)
             or nameof(AppState.ConservationEnabled)
             or nameof(AppState.RapidChargeEnabled)
+            or nameof(AppState.NightChargeSupported)
+            or nameof(AppState.NightChargeEnabled)
             or nameof(AppState.Brightness)
             or nameof(AppState.KeyboardBacklightLevel)
+            or nameof(AppState.BacklightAutoDimSupported)
+            or nameof(AppState.BacklightAutoDimEnabled)
+            or nameof(AppState.BacklightReserveSupported)
+            or nameof(AppState.BacklightReserveEnabled)
             or nameof(AppState.FnLockEnabled)
             or nameof(AppState.FnLockControlEnabled)
             or nameof(AppState.AlwaysOnUsbEnabled)
@@ -509,6 +515,8 @@ public partial class MainWindow : Window
             OverviewConservationToggle.IsChecked = _state.ConservationEnabled;
             PowerConservationToggle.IsChecked = _state.ConservationEnabled;
             RapidChargeToggle.IsChecked = _state.RapidChargeEnabled;
+            NightChargeCard.Visibility = _state.NightChargeSupported ? Visibility.Visible : Visibility.Collapsed;
+            NightChargeToggle.IsChecked = _state.NightChargeEnabled;
 
             SelectTag(OverviewPowerCombo, _state.PowerMode.ToString());
             SelectTag(PowerModeCombo, _state.PowerMode.ToString());
@@ -523,6 +531,10 @@ public partial class MainWindow : Window
                 BrightnessSlider.Value = _state.Brightness;
 
             SelectTag(BacklightCombo, _state.KeyboardBacklightLevel.ToString());
+            BacklightAutoDimCard.Visibility = _state.BacklightAutoDimSupported ? Visibility.Visible : Visibility.Collapsed;
+            BacklightAutoDimToggle.IsChecked = _state.BacklightAutoDimEnabled;
+            BacklightReserveCard.Visibility = _state.BacklightReserveSupported ? Visibility.Visible : Visibility.Collapsed;
+            BacklightReserveToggle.IsChecked = _state.BacklightReserveEnabled;
 
             bool showAlwaysOnUsbToggle = _state.AlwaysOnUsbControlEnabled;
             AlwaysOnUsbToggle.IsChecked = _state.AlwaysOnUsbEnabled;
@@ -568,6 +580,24 @@ public partial class MainWindow : Window
     {
         if (_syncingUi || RapidChargeToggle.IsChecked is not bool enabled) return;
         _ = _state.SetRapidChargeAsync(enabled);
+    }
+
+    private void NightCharge_Click(object sender, RoutedEventArgs e)
+    {
+        if (_syncingUi || NightChargeToggle.IsChecked is not bool enabled) return;
+        _ = _state.SetNightChargeAsync(enabled);
+    }
+
+    private void BacklightAutoDim_Click(object sender, RoutedEventArgs e)
+    {
+        if (_syncingUi || BacklightAutoDimToggle.IsChecked is not bool enabled) return;
+        _ = _state.SetBacklightAutoDimAsync(enabled);
+    }
+
+    private void BacklightReserve_Click(object sender, RoutedEventArgs e)
+    {
+        if (_syncingUi || BacklightReserveToggle.IsChecked is not bool enabled) return;
+        _ = _state.SetBacklightReserveAsync(enabled);
     }
 
     private void PowerMode_SelectionChanged(object sender, SelectionChangedEventArgs e)

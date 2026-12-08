@@ -8,10 +8,11 @@ public sealed record FeatureCapability(string Id, string DisplayName, FeatureSup
 
 public static class FeatureIds
 {
-    public const string ConservationMode = "ConservationMode", RapidCharge = "RapidCharge", AlwaysOnUsb = "AlwaysOnUsb",
-        WindowsPowerMode = "WindowsPowerMode", LenovoThermalMode = "LenovoThermalMode", RefreshRate = "RefreshRate",
-        Brightness = "Brightness", KeyboardBacklight = "KeyboardBacklight", FnLock = "FnLock", Touchpad = "Touchpad",
-        Camera = "Camera", AdapterPower = "AdapterPower", BatteryDetails = "BatteryDetails";
+    public const string ConservationMode = "ConservationMode", RapidCharge = "RapidCharge", NightCharge = "NightCharge",
+        AlwaysOnUsb = "AlwaysOnUsb", WindowsPowerMode = "WindowsPowerMode", LenovoThermalMode = "LenovoThermalMode",
+        RefreshRate = "RefreshRate", Brightness = "Brightness", KeyboardBacklight = "KeyboardBacklight",
+        KeyboardBacklightAutoDim = "KeyboardBacklightAutoDim", KeyboardBacklightReserve = "KeyboardBacklightReserve",
+        FnLock = "FnLock", Touchpad = "Touchpad", Camera = "Camera", AdapterPower = "AdapterPower", BatteryDetails = "BatteryDetails";
 }
 
 public sealed record FeatureObservation(string Id, string DisplayName, string Backend, string Detail,

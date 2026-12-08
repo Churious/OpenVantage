@@ -25,6 +25,20 @@
       "verifiedEvidence": "docs/hardware-control-review.md: 2026-12-02 0x10860200 -> 0x10860204 -> 0x10860200 readback"
     },
     {
+      "id": "night_charge",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "EnergyDrv 0x83102150 (BNMC cap 0x13, get 0x11, set 0x80000012/0x00000012)",
+      "verifiedEvidence": "2026-12-08 live readback on 21V0 SQCN26WW: cap=0x00000011, 0x00000001 -> 0x00000011 -> 0x00000001"
+    },
+    {
+      "id": "custom_charge_thresholds",
+      "platform": "windows",
+      "state": "UnsupportedOnHardware",
+      "backend": "EnergyDrv 0x83102148 (BTMC in=0x33/0x43 returned 0x00000000)",
+      "notes": "Confirmed unsupported on 21V0 SQCN26WW."
+    },
+    {
       "id": "always_on_usb",
       "platform": "windows",
       "state": "VerifiedReadWrite",
@@ -65,6 +79,20 @@
       "state": "VerifiedReadWrite",
       "backend": "EnergyDrv 0x83102144 (0x00023/0x10023/0x20023)",
       "verifiedEvidence": "docs/hardware-control-review.md: 2026-12-02 Off -> Low -> Off readback"
+    },
+    {
+      "id": "keyboard_backlight_auto_dim",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "EnergyDrv 0x83102158 (KBLA cap 0x01, get 0x02, set 0x13/0x03)",
+      "verifiedEvidence": "2026-12-08 live readback on 21V0 SQCN26WW: cap=0x00000003, 0x00000003 -> 0x00000001 -> 0x00000003"
+    },
+    {
+      "id": "keyboard_backlight_reserve",
+      "platform": "windows",
+      "state": "VerifiedReadWrite",
+      "backend": "EnergyDrv 0x83102154 (KBLR cap 0x01, get 0x02, set 0x13/0x03)",
+      "verifiedEvidence": "2026-12-08 live readback on 21V0 SQCN26WW: cap=0x00000003, 0x00000001 -> 0x00000003 -> 0x00000001"
     },
     {
       "id": "fn_lock",

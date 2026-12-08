@@ -322,4 +322,10 @@
   <sys:String x:Key="Str_Settings_VerifyChecking">正在檢查目前狀態</sys:String>
   <sys:String x:Key="Str_Settings_VerifyButton">驗證</sys:String>
   <sys:String x:Key="Str_Settings_VerifyUnverified">未驗證</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeTitle">夜間充電模式</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeDesc">透過 EnergyDrv 控制夜間緩速或延遲充電（與電池養護模式互斥）。</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimTitle">背光自動熄滅</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimDesc">無操作一段時間後自動關閉鍵盤背光。</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveTitle">記憶背光狀態</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveDesc">睡眠或重新啟動後仍保留所選的鍵盤背光亮度檔位。</sys:String>
 </ResourceDictionary>

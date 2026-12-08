@@ -13,15 +13,26 @@ public sealed record EnergyReading(
     uint BatteryModeInfo,
     uint KeyboardBacklightCapability,
     uint KeyboardBacklightState,
-    uint FnLockRaw);
+    uint FnLockRaw,
+    uint NightChargeCapability = 0,
+    uint NightChargeState = 0,
+    uint BacklightReserveCapability = 0,
+    uint BacklightReserveState = 0,
+    uint BacklightAutoDimCapability = 0,
+    uint BacklightAutoDimState = 0);
 public sealed record FnLockReading(bool Supported, bool Enabled, uint Raw);
 public sealed record AlwaysOnUsbReading(bool Supported, bool Enabled, uint Raw);
+public sealed record NightChargeReading(bool Supported, bool Enabled, uint RawCapability, uint RawState);
+public sealed record BacklightToggleReading(bool Supported, bool Enabled, uint RawCapability, uint RawState);
 
 public static class EnergyDrv
 {
     private const uint Gbmd = 0x831020F8;
     private const uint Info = 0x831020C4;
     private const uint Kblc = 0x83102144;
+    private const uint Bnmc = 0x83102150;
+    private const uint Kblr = 0x83102154;
+    private const uint Kbla = 0x83102158;
     private const uint Als = 0x831020E8;
     public const uint ConservationBit = 0x20;
     public const uint RapidChargeBit = 0x04;
@@ -137,8 +148,139 @@ public static class EnergyDrv
         return state;
     }
 
-    public static uint SetConservation(bool enabled) => SetAndVerify(enabled ? (byte)0x03 : (byte)0x05, ConservationBit, enabled, "Conservation Mode");
+    public static uint SetConservation(bool enabled)
+    {
+        // Mirrors IdeaBatteryAgent.dll: enabling Conservation Mode turns Night Charge off first.
+        if (enabled)
+        {
+            try
+            {
+                NightChargeReading night = ReadNightCharge();
+                if (night.Supported && night.Enabled)
+                    SetNightCharge(false);
+            }
+            catch
+            {
+                // Ignore if BNMC is unavailable on a given model; SBMC still runs cleanly.
+            }
+        }
+        return SetAndVerify(enabled ? (byte)0x03 : (byte)0x05, ConservationBit, enabled, "Conservation Mode");
+    }
+
     public static uint SetRapidCharge(bool enabled) => SetAndVerify(enabled ? (byte)0x07 : (byte)0x08, RapidChargeBit, enabled, "Rapid Charge");
+
+    public static NightChargeReading ParseNightCharge(uint capability, uint state)
+    {
+        bool supported = (capability & 0x11u) == 0x11u;
+        bool enabled = supported && (state & 1u) == 1u && (state & 0x10u) != 0u;
+        return new(supported, enabled, capability, state);
+    }
+
+    public static BacklightToggleReading ParseBacklightToggle(uint capability, uint state)
+    {
+        bool supported = capability == 3u;
+        bool enabled = supported && state == 3u;
+        return new(supported, enabled, capability, state);
+    }
+
+    public static NightChargeReading ReadNightCharge()
+    {
+        using var device = Open();
+        uint cap = TryIoctlValue(device, Bnmc, 0x13u);
+        uint state = (cap & 0x11u) == 0x11u ? TryIoctlValue(device, Bnmc, 0x11u) : 0u;
+        return ParseNightCharge(cap, state);
+    }
+
+    public static NightChargeReading SetNightCharge(bool enabled)
+    {
+        NightChargeReading before = ReadNightCharge();
+        if (!before.Supported)
+            throw new NotSupportedException($"Night Charge is not supported by EnergyDrv (BNMC cap 0x{before.RawCapability:X8}).");
+        if (before.Enabled == enabled) return before;
+
+        bool disabledConservation = false;
+        if (enabled && ConservationEnabled)
+        {
+            // Mirrors IdeaBatteryAgent.dll mutual exclusivity: disable Conservation before enabling Night Charge.
+            SetAndVerify(0x05, ConservationBit, false, "Conservation Mode");
+            disabledConservation = true;
+        }
+
+        try
+        {
+            using var device = Open();
+            uint cmd = enabled ? 0x80000012u : 0x00000012u;
+            uint writeResp = IoctlValue(device, Bnmc, cmd);
+            uint lastState = before.RawState;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                Thread.Sleep(50);
+                lastState = IoctlValue(device, Bnmc, 0x11u);
+                NightChargeReading actual = ParseNightCharge(before.RawCapability, lastState);
+                if (actual.Supported && actual.Enabled == enabled) return actual;
+            }
+            throw new InvalidOperationException($"Night Charge readback did not confirm {(enabled ? "On" : "Off")}; writeResp=0x{writeResp:X8}, lastState=0x{lastState:X8}.");
+        }
+        catch
+        {
+            if (disabledConservation)
+            {
+                try { SetAndVerify(0x03, ConservationBit, true, "Conservation Mode"); }
+                catch { }
+            }
+            throw;
+        }
+    }
+
+    public static BacklightToggleReading ReadBacklightReserve()
+    {
+        using var device = Open();
+        uint cap = TryIoctlValue(device, Kblr, 1u);
+        uint state = cap == 3u ? TryIoctlValue(device, Kblr, 2u) : 0u;
+        return ParseBacklightToggle(cap, state);
+    }
+
+    public static BacklightToggleReading SetBacklightReserve(bool enabled) =>
+        SetBacklightToggle(Kblr, enabled, "Keyboard Backlight Reserve");
+
+    public static BacklightToggleReading ReadBacklightAutoDim()
+    {
+        using var device = Open();
+        uint cap = TryIoctlValue(device, Kbla, 1u);
+        uint state = cap == 3u ? TryIoctlValue(device, Kbla, 2u) : 0u;
+        return ParseBacklightToggle(cap, state);
+    }
+
+    public static BacklightToggleReading SetBacklightAutoDim(bool enabled) =>
+        SetBacklightToggle(Kbla, enabled, "Keyboard Backlight Auto-Dim");
+
+    private static BacklightToggleReading SetBacklightToggle(uint ioctl, bool enabled, string label)
+    {
+        using var device = Open();
+        uint cap = IoctlValue(device, ioctl, 1u);
+        uint cur = cap == 3u ? IoctlValue(device, ioctl, 2u) : 0u;
+        BacklightToggleReading before = ParseBacklightToggle(cap, cur);
+        if (!before.Supported)
+            throw new NotSupportedException($"{label} is not supported by EnergyDrv (cap 0x{cap:X8}).");
+        if (before.Enabled == enabled) return before;
+
+        uint writeResp = IoctlValue(device, ioctl, enabled ? 0x13u : 0x03u);
+        uint lastState = cur;
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            Thread.Sleep(50);
+            lastState = IoctlValue(device, ioctl, 2u);
+            BacklightToggleReading actual = ParseBacklightToggle(cap, lastState);
+            if (actual.Supported && actual.Enabled == enabled) return actual;
+        }
+        throw new InvalidOperationException($"{label} readback did not confirm {(enabled ? "On" : "Off")}; writeResp=0x{writeResp:X8}, lastState=0x{lastState:X8}.");
+    }
+
+    private static uint TryIoctlValue(SafeFileHandle device, uint code, uint input)
+    {
+        try { return IoctlValue(device, code, input); }
+        catch { return 0u; }
+    }
 
     public static FnLockReading SetFnLock(bool enabled)
     {
@@ -180,10 +322,16 @@ public static class EnergyDrv
         return state;
     }
 
-    // Reuse a single \\.\EnergyDrv handle across the batch instead of opening 8 handles per refresh.
+    // Reuse a single \\.\EnergyDrv handle across the batch instead of opening multiple handles per refresh.
     public static EnergyReading ReadAll()
     {
         using var device = Open();
+        uint bnmcCap = TryIoctlValue(device, Bnmc, 0x13u);
+        uint bnmcState = (bnmcCap & 0x11u) == 0x11u ? TryIoctlValue(device, Bnmc, 0x11u) : 0u;
+        uint kblrCap = TryIoctlValue(device, Kblr, 1u);
+        uint kblrState = kblrCap == 3u ? TryIoctlValue(device, Kblr, 2u) : 0u;
+        uint kblaCap = TryIoctlValue(device, Kbla, 1u);
+        uint kblaState = kblaCap == 3u ? TryIoctlValue(device, Kbla, 2u) : 0u;
         return new EnergyReading(
             Ioctl(device, Gbmd, [0xFF]),
             IoctlValue(device, Info, 0x06),
@@ -193,6 +341,12 @@ public static class EnergyDrv
             IoctlValue(device, Info, 0x15),
             IoctlValue(device, Kblc, 1u),
             IoctlValue(device, Kblc, 0x22u),
-            IoctlValue(device, Als, 2u));
+            IoctlValue(device, Als, 2u),
+            bnmcCap,
+            bnmcState,
+            kblrCap,
+            kblrState,
+            kblaCap,
+            kblaState);
     }
 }

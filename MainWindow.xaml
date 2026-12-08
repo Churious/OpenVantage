@@ -396,6 +396,22 @@
             </Grid>
           </Border>
 
+          <Border x:Name="NightChargeCard" Style="{StaticResource SettingsCard}" Visibility="Collapsed">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="&#xE708;" Style="{StaticResource RowIcon}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="{DynamicResource Str_Power_NightChargeTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Power_NightChargeDesc}" Style="{StaticResource RowDescription}" />
+              </StackPanel>
+              <CheckBox x:Name="NightChargeToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="NightCharge_Click" />
+            </Grid>
+          </Border>
+
           <Border Style="{StaticResource SettingsCard}">
             <Grid>
               <Grid.ColumnDefinitions>
@@ -640,6 +656,38 @@
                 <ComboBoxItem Content="{DynamicResource Str_BacklightLow}" Tag="1" />
                 <ComboBoxItem Content="{DynamicResource Str_BacklightHigh}" Tag="2" />
               </ComboBox>
+            </Grid>
+          </Border>
+
+          <Border x:Name="BacklightAutoDimCard" Style="{StaticResource SettingsCard}" Visibility="Collapsed">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="&#xE793;" Style="{StaticResource RowIcon}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="{DynamicResource Str_Device_BacklightAutoDimTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_BacklightAutoDimDesc}" Style="{StaticResource RowDescription}" />
+              </StackPanel>
+              <CheckBox x:Name="BacklightAutoDimToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="BacklightAutoDim_Click" />
+            </Grid>
+          </Border>
+
+          <Border x:Name="BacklightReserveCard" Style="{StaticResource SettingsCard}" Visibility="Collapsed">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="&#xE72E;" Style="{StaticResource RowIcon}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="{DynamicResource Str_Device_BacklightReserveTitle}" Style="{StaticResource RowTitle}" />
+                <TextBlock Text="{DynamicResource Str_Device_BacklightReserveDesc}" Style="{StaticResource RowDescription}" />
+              </StackPanel>
+              <CheckBox x:Name="BacklightReserveToggle" Grid.Column="2" Style="{StaticResource FluentToggleSwitch}" Click="BacklightReserve_Click" />
             </Grid>
           </Border>
 

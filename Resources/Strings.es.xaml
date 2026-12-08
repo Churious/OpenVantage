@@ -322,4 +322,10 @@
   <sys:String x:Key="Str_Settings_VerifyChecking">Comprobando estado actual</sys:String>
   <sys:String x:Key="Str_Settings_VerifyButton">Verificar</sys:String>
   <sys:String x:Key="Str_Settings_VerifyUnverified">No verificado</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeTitle">Carga nocturna</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeDesc">Reduce o retrasa la carga nocturna mediante EnergyDrv (excluye el modo de conservación).</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimTitle">Atenuación automática del teclado</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimDesc">Apaga automáticamente la retroiluminación del teclado tras inactividad.</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveTitle">Conservar nivel de retroiluminación</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveDesc">Mantiene el nivel de retroiluminación del teclado tras suspender o reiniciar.</sys:String>
 </ResourceDictionary>

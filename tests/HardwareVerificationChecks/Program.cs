@@ -131,6 +131,23 @@ try
         Check(masterPng.GetPixel(256, 256).A == 255, "Assets/OpenVantage.png center must be opaque.");
     }
 
+    // Verified EnergyDrv BNMC (Night Charge) & KBLA/KBLR (Backlight Auto-Dim / Reserve) parsers.
+    {
+        var ncOff = EnergyDrv.ParseNightCharge(0x00000011u, 0x00000001u);
+        Check(ncOff.Supported && !ncOff.Enabled, "BNMC cap=0x11 state=0x01 must parse as supported + disabled.");
+        var ncOn = EnergyDrv.ParseNightCharge(0x00000011u, 0x00000011u);
+        Check(ncOn.Supported && ncOn.Enabled, "BNMC cap=0x11 state=0x11 must parse as supported + enabled.");
+        var ncUnsup = EnergyDrv.ParseNightCharge(0x00000000u, 0x00000011u);
+        Check(!ncUnsup.Supported && !ncUnsup.Enabled, "BNMC cap=0x00 must parse as unsupported.");
+
+        var kblOff = EnergyDrv.ParseBacklightToggle(0x00000003u, 0x00000001u);
+        Check(kblOff.Supported && !kblOff.Enabled, "KBLA/KBLR cap=3 state=1 must parse as supported + disabled.");
+        var kblOn = EnergyDrv.ParseBacklightToggle(0x00000003u, 0x00000003u);
+        Check(kblOn.Supported && kblOn.Enabled, "KBLA/KBLR cap=3 state=3 must parse as supported + enabled.");
+        var kblUnsup = EnergyDrv.ParseBacklightToggle(0x00000001u, 0x00000003u);
+        Check(!kblUnsup.Supported && !kblUnsup.Enabled, "KBLA/KBLR cap!=3 must parse as unsupported.");
+    }
+
     foreach (var window in new[] { "DesktopWidgetWindow.xaml", "TaskbarMonitorWindow.xaml", "FlyoutWindow.xaml", "MainWindow.xaml" })
     {
         string xamlPath = Path.Combine(sourceDirectory!.FullName, window);
@@ -986,16 +1003,17 @@ try
             Check(rootEl.TryGetProperty(expectedKey, out _), $"status --json must contain camelCase property '{expectedKey}'.");
 
         JsonElement capsEl = rootEl.GetProperty("capabilities");
-        Check(capsEl.ValueKind == JsonValueKind.Array && capsEl.GetArrayLength() == 13,
-            $"status --json capabilities must contain all 13 FeatureIds (got {capsEl.GetArrayLength()}).");
-
         string[] expectedFeatureIds =
         [
-            FeatureIds.ConservationMode, FeatureIds.RapidCharge, FeatureIds.AlwaysOnUsb,
-            FeatureIds.WindowsPowerMode, FeatureIds.LenovoThermalMode, FeatureIds.RefreshRate,
-            FeatureIds.Brightness, FeatureIds.KeyboardBacklight, FeatureIds.FnLock,
-            FeatureIds.Touchpad, FeatureIds.Camera, FeatureIds.AdapterPower, FeatureIds.BatteryDetails
+            FeatureIds.ConservationMode, FeatureIds.RapidCharge, FeatureIds.NightCharge,
+            FeatureIds.AlwaysOnUsb, FeatureIds.WindowsPowerMode, FeatureIds.LenovoThermalMode,
+            FeatureIds.RefreshRate, FeatureIds.Brightness, FeatureIds.KeyboardBacklight,
+            FeatureIds.KeyboardBacklightAutoDim, FeatureIds.KeyboardBacklightReserve,
+            FeatureIds.FnLock, FeatureIds.Touchpad, FeatureIds.Camera,
+            FeatureIds.AdapterPower, FeatureIds.BatteryDetails
         ];
+        Check(capsEl.ValueKind == JsonValueKind.Array && capsEl.GetArrayLength() == expectedFeatureIds.Length,
+            $"status --json capabilities must contain all {expectedFeatureIds.Length} FeatureIds (got {capsEl.GetArrayLength()}).");
         var actualCapIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (JsonElement cap in capsEl.EnumerateArray())
         {

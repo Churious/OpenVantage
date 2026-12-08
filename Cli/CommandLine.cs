@@ -59,7 +59,8 @@ public sealed record PowerStatusInfo(
     PowerMode? WindowsPowerMode,
     ThermalModeStatusInfo LenovoThermalMode,
     VerifiedToggleStatus ConservationMode,
-    VerifiedToggleStatus RapidCharge);
+    VerifiedToggleStatus RapidCharge,
+    VerifiedToggleStatus? NightCharge = null);
 
 public sealed record ThermalModeStatusInfo(
     bool Supported,
@@ -86,7 +87,9 @@ public sealed record HardwareStatusInfo(
     VerifiedRawToggleStatus AlwaysOnUsb,
     TouchpadStatusInfo Touchpad,
     CameraStatusInfo Camera,
-    EnergyDrvRawStatus? EnergyDrvRaw);
+    EnergyDrvRawStatus? EnergyDrvRaw,
+    VerifiedRawToggleStatus? KeyboardBacklightAutoDim = null,
+    VerifiedRawToggleStatus? KeyboardBacklightReserve = null);
 
 public sealed record KeyboardBacklightStatus(bool Supported, int? Level, string? RawCapability, string? RawState);
 public sealed record VerifiedRawToggleStatus(bool Supported, bool? Enabled, bool Verified, string? Raw);
@@ -160,7 +163,7 @@ public static class CommandLine
             }
             if (args.Length == 1 && (args[0] is "--help" or "-h"))
             {
-                Console.WriteLine("Commands: status [--json] | usb status|on|off | watch-e8 [seconds] | verify <feature> [--approved-this-run] | verify-sequence --approved-this-run | thermal status|intelligent|battery|performance | conservation on|off | rapid on|off | fnlock status|on|off | touchpad status | power battery|balanced|performance | refresh <hz> | brightness <0-100> | backlight off|low|high");
+                Console.WriteLine("Commands: status [--json] | usb status|on|off | watch-e8 [seconds] | verify <feature> [--approved-this-run] | verify-sequence --approved-this-run | thermal status|intelligent|battery|performance | conservation on|off | rapid on|off | nightcharge status|on|off | fnlock status|on|off | touchpad status | power battery|balanced|performance | refresh <hz> | brightness <0-100> | backlight off|low|high | autodim status|on|off | kblreserve status|on|off");
                 return 0;
             }
             if (args.Length == 1 && args[0].Equals("status", StringComparison.OrdinalIgnoreCase))
@@ -224,6 +227,54 @@ public static class CommandLine
                 };
                 EnergyDrv.SetBacklightLevel(level);
                 return 0;
+            }
+            if (args.Length == 2 && args[0].Equals("nightcharge", StringComparison.OrdinalIgnoreCase))
+            {
+                if (args[1].Equals("status", StringComparison.OrdinalIgnoreCase))
+                {
+                    NightChargeReading night = EnergyDrv.ReadNightCharge();
+                    Console.WriteLine(night.Supported ? $"Night Charge: {(night.Enabled ? "On" : "Off")} (cap 0x{night.RawCapability:X8}, state 0x{night.RawState:X8})" : $"Night Charge: unsupported (cap 0x{night.RawCapability:X8})");
+                    return night.Supported ? 0 : 3;
+                }
+                if (args[1].Equals("on", StringComparison.OrdinalIgnoreCase) || args[1].Equals("off", StringComparison.OrdinalIgnoreCase))
+                {
+                    NightChargeReading actual = EnergyDrv.SetNightCharge(args[1].Equals("on", StringComparison.OrdinalIgnoreCase));
+                    Console.WriteLine($"Night Charge: {(actual.Enabled ? "On" : "Off")} (state 0x{actual.RawState:X8})");
+                    return 0;
+                }
+                throw new ArgumentException("Usage: nightcharge status|on|off");
+            }
+            if (args.Length == 2 && args[0].Equals("autodim", StringComparison.OrdinalIgnoreCase))
+            {
+                if (args[1].Equals("status", StringComparison.OrdinalIgnoreCase))
+                {
+                    BacklightToggleReading reading = EnergyDrv.ReadBacklightAutoDim();
+                    Console.WriteLine(reading.Supported ? $"Keyboard Backlight Auto-Dim: {(reading.Enabled ? "On" : "Off")} (state 0x{reading.RawState:X8})" : $"Keyboard Backlight Auto-Dim: unsupported (cap 0x{reading.RawCapability:X8})");
+                    return reading.Supported ? 0 : 3;
+                }
+                if (args[1].Equals("on", StringComparison.OrdinalIgnoreCase) || args[1].Equals("off", StringComparison.OrdinalIgnoreCase))
+                {
+                    BacklightToggleReading actual = EnergyDrv.SetBacklightAutoDim(args[1].Equals("on", StringComparison.OrdinalIgnoreCase));
+                    Console.WriteLine($"Keyboard Backlight Auto-Dim: {(actual.Enabled ? "On" : "Off")} (state 0x{actual.RawState:X8})");
+                    return 0;
+                }
+                throw new ArgumentException("Usage: autodim status|on|off");
+            }
+            if (args.Length == 2 && args[0].Equals("kblreserve", StringComparison.OrdinalIgnoreCase))
+            {
+                if (args[1].Equals("status", StringComparison.OrdinalIgnoreCase))
+                {
+                    BacklightToggleReading reading = EnergyDrv.ReadBacklightReserve();
+                    Console.WriteLine(reading.Supported ? $"Keyboard Backlight Reserve: {(reading.Enabled ? "On" : "Off")} (state 0x{reading.RawState:X8})" : $"Keyboard Backlight Reserve: unsupported (cap 0x{reading.RawCapability:X8})");
+                    return reading.Supported ? 0 : 3;
+                }
+                if (args[1].Equals("on", StringComparison.OrdinalIgnoreCase) || args[1].Equals("off", StringComparison.OrdinalIgnoreCase))
+                {
+                    BacklightToggleReading actual = EnergyDrv.SetBacklightReserve(args[1].Equals("on", StringComparison.OrdinalIgnoreCase));
+                    Console.WriteLine($"Keyboard Backlight Reserve: {(actual.Enabled ? "On" : "Off")} (state 0x{actual.RawState:X8})");
+                    return 0;
+                }
+                throw new ArgumentException("Usage: kblreserve status|on|off");
             }
             if (args.Length == 2 && args[0].Equals("fnlock", StringComparison.OrdinalIgnoreCase))
             {
@@ -296,7 +347,7 @@ public static class CommandLine
                 throw new ArgumentException("Usage: usb status|on|off");
             }
 
-            Console.Error.WriteLine("Usage: status [--json] | usb status|on|off | watch-e8 [seconds] | verify <feature> [--approved-this-run] | thermal status|intelligent|battery|performance | conservation on|off | rapid on|off | fnlock status|on|off | touchpad status | power battery|balanced|performance | refresh <hz> | brightness <0-100> | backlight off|low|high");
+            Console.Error.WriteLine("Usage: status [--json] | usb status|on|off | watch-e8 [seconds] | verify <feature> [--approved-this-run] | thermal status|intelligent|battery|performance | conservation on|off | rapid on|off | nightcharge status|on|off | fnlock status|on|off | touchpad status | power battery|balanced|performance | refresh <hz> | brightness <0-100> | backlight off|low|high | autodim status|on|off | kblreserve status|on|off");
             return 2;
         }
         catch (Exception ex)
@@ -513,11 +564,17 @@ public static class CommandLine
         Console.WriteLine(thermal.Supported ? $"Lenovo Thermal (ITS): {thermal.Mode?.ToString() ?? "unknown"}; raw={thermal.RawSetting}; capability=0x{thermal.Capability:X}; dispatcher=0x{thermal.DispatcherVersion:X}" : $"Lenovo Thermal (ITS): unsupported ({thermal.Error})");
         Console.WriteLine($"Conservation Mode: {(energy.BatteryMode & EnergyDrv.ConservationBit) != 0}");
         Console.WriteLine($"Rapid Charge: {(energy.BatteryMode & EnergyDrv.RapidChargeBit) != 0}");
+        var night = EnergyDrv.ParseNightCharge(energy.NightChargeCapability, energy.NightChargeState);
+        Console.WriteLine(night.Supported ? $"Night Charge: {(night.Enabled ? "On" : "Off")} (state 0x{night.RawState:X8})" : "Night Charge: unsupported");
         Console.WriteLine($"Power mode: {PowerModeControl.Get()}");
         try { Console.WriteLine($"Refresh rate: {DisplayControl.CurrentRefreshRate()} Hz"); }
         catch (Exception ex) { Console.WriteLine($"Refresh rate: unavailable ({ex.Message})"); }
         Console.WriteLine($"Brightness: {DisplayControl.ReadBrightness()?.ToString() ?? "Unavailable"}%");
         Console.WriteLine($"Keyboard backlight: 0x{energy.KeyboardBacklightState:X8}");
+        var autoDim = EnergyDrv.ParseBacklightToggle(energy.BacklightAutoDimCapability, energy.BacklightAutoDimState);
+        var reserve = EnergyDrv.ParseBacklightToggle(energy.BacklightReserveCapability, energy.BacklightReserveState);
+        Console.WriteLine(autoDim.Supported ? $"Keyboard backlight auto-dim: {(autoDim.Enabled ? "On" : "Off")} (state 0x{autoDim.RawState:X8})" : "Keyboard backlight auto-dim: unsupported");
+        Console.WriteLine(reserve.Supported ? $"Keyboard backlight reserve: {(reserve.Enabled ? "On" : "Off")} (state 0x{reserve.RawState:X8})" : "Keyboard backlight reserve: unsupported");
         Console.WriteLine($"Fn Lock: 0x{energy.FnLockRaw:X8}");
         var usb = EnergyDrv.ParseAlwaysOnUsbState(energy.FnLockRaw);
         Console.WriteLine(usb.Supported ? $"Always-On USB: {(usb.Enabled ? "Enabled" : "Disabled")} (raw 0x{usb.Raw:X8})" : $"Always-On USB: unsupported (raw 0x{usb.Raw:X8})");
@@ -684,6 +741,9 @@ public static class CommandLine
         bool? rapidEnabled = rapidSupported ? (energy!.BatteryMode & EnergyDrv.RapidChargeBit) != 0 : null;
         bool backlightSupported = energy is not null && (energy.KeyboardBacklightCapability & 1u) != 0;
         int? backlightLevel = backlightSupported ? (int)((energy!.KeyboardBacklightState >> 1) & 3u) : null;
+        NightChargeReading? nightCharge = energy is not null ? EnergyDrv.ParseNightCharge(energy.NightChargeCapability, energy.NightChargeState) : null;
+        BacklightToggleReading? backlightAutoDim = energy is not null ? EnergyDrv.ParseBacklightToggle(energy.BacklightAutoDimCapability, energy.BacklightAutoDimState) : null;
+        BacklightToggleReading? backlightReserve = energy is not null ? EnergyDrv.ParseBacklightToggle(energy.BacklightReserveCapability, energy.BacklightReserveState) : null;
         FnLockReading? fnLock = energy is not null ? EnergyDrv.ParseFnLockState(energy.FnLockRaw) : null;
         AlwaysOnUsbReading? usb = energy is not null ? EnergyDrv.ParseAlwaysOnUsbState(energy.FnLockRaw) : null;
         bool thermalSupported = thermal is { Supported: true, Mode: not null };
@@ -706,12 +766,15 @@ public static class CommandLine
         [
             new(FeatureIds.ConservationMode, "Conservation Mode", "EnergyDrv (0x831020F8)", "GBMD bit 5 / SBMC 0x03,0x05", !energyFailed, conservationSupported, true, true),
             new(FeatureIds.RapidCharge, "Rapid Charge", "EnergyDrv (0x831020F8)", "GBMD bit 2 / SBMC 0x07,0x08", !energyFailed, rapidSupported, true, rapidVerified, "rapid"),
+            new(FeatureIds.NightCharge, "Night Charge", "EnergyDrv (0x83102150)", "BNMC cap 0x13 / get 0x11 / set 0x12", !energyFailed, nightCharge?.Supported == true, true, true, "nightcharge"),
             new(FeatureIds.AlwaysOnUsb, "Always-On USB", "EnergyDrv (0x831020E8)", "ALS bits 6,7 / commands 0x0A,0x0B", !energyFailed, usb?.Supported == true, true, usbVerified, "usb"),
             new(FeatureIds.WindowsPowerMode, "Windows Power Mode", "powrprof.dll", "Windows 11 overlay power scheme", !powerModeFailed, powerMode.HasValue, true, powerVerified, "power"),
             new(FeatureIds.LenovoThermalMode, "Lenovo Thermal Mode (ITS)", "LenovoProcessManagement", thermal?.Error ?? "PowerSlider ITS dispatcher", !thermalFailed, thermalSupported, true, thermalVerified, "thermal"),
             new(FeatureIds.RefreshRate, "Display Refresh Rate", "user32.dll", "EnumDisplaySettings / ChangeDisplaySettingsEx", !displayFailed, display is { SupportedRates.Length: > 0 }, true, refreshVerified, "refresh"),
             new(FeatureIds.Brightness, "Display Brightness", @"root\WMI (WmiMonitorBrightness)", "WmiMonitorBrightness / WmiSetBrightness", !brightnessFailed, brightness.HasValue, true, brightnessVerified, "brightness"),
             new(FeatureIds.KeyboardBacklight, "Keyboard Backlight", "EnergyDrv (0x83102144)", "KBLC query/set levels", !energyFailed, backlightSupported, true, backlightVerified, "backlight"),
+            new(FeatureIds.KeyboardBacklightAutoDim, "Keyboard Backlight Auto-Dim", "EnergyDrv (0x83102158)", "KBLA cap 1 / get 2 / set 0x13,0x03", !energyFailed, backlightAutoDim?.Supported == true, true, true, "kbla"),
+            new(FeatureIds.KeyboardBacklightReserve, "Keyboard Backlight Reserve", "EnergyDrv (0x83102154)", "KBLR cap 1 / get 2 / set 0x13,0x03", !energyFailed, backlightReserve?.Supported == true, true, true, "kblr"),
             new(FeatureIds.FnLock, "Fn Lock", "EnergyDrv (0x831020E8)", "ALS bits 9,10 / commands 0x0E,0x0F", !energyFailed, fnLock?.Supported == true, true, fnLockVerified, "fnlock"),
             new(FeatureIds.Touchpad, "Touchpad", "cfgmgr32.dll (ELAN HID)", touchpad?.Error ?? "Read-only HID PnP status", !touchpadFailed, touchpad?.Supported == true, false, false),
             new(FeatureIds.Camera, "Camera", "EnergyDrv (0x831020C4)", "Read-only EInfoCamera (0x07)", !energyFailed, !energyFailed, false, false),
@@ -766,7 +829,8 @@ public static class CommandLine
                         ? failedFeatures.GetValueOrDefault(FeatureIds.LenovoThermalMode)
                         : thermal?.Error),
                 ConservationMode: new VerifiedToggleStatus(conservationSupported, conservationEnabled, isVerifiedTarget),
-                RapidCharge: new VerifiedToggleStatus(rapidSupported, rapidEnabled, rapidVerified)),
+                RapidCharge: new VerifiedToggleStatus(rapidSupported, rapidEnabled, rapidVerified),
+                NightCharge: new VerifiedToggleStatus(nightCharge?.Supported == true, nightCharge is { Supported: true } ? nightCharge.Enabled : null, isVerifiedTarget)),
             Display: new DisplayStatusInfo(
                 Width: display?.Width,
                 Height: display?.Height,
@@ -810,7 +874,17 @@ public static class CommandLine
                         KblcCap: $"0x{energy.KeyboardBacklightCapability:X8}",
                         KblcState: $"0x{energy.KeyboardBacklightState:X8}",
                         Als: $"0x{energy.FnLockRaw:X8}")
-                    : null),
+                    : null,
+                KeyboardBacklightAutoDim: new VerifiedRawToggleStatus(
+                    Supported: backlightAutoDim?.Supported == true,
+                    Enabled: backlightAutoDim is { Supported: true } ? backlightAutoDim.Enabled : null,
+                    Verified: isVerifiedTarget,
+                    Raw: backlightAutoDim is not null ? $"0x{backlightAutoDim.RawState:X8}" : null),
+                KeyboardBacklightReserve: new VerifiedRawToggleStatus(
+                    Supported: backlightReserve?.Supported == true,
+                    Enabled: backlightReserve is { Supported: true } ? backlightReserve.Enabled : null,
+                    Verified: isVerifiedTarget,
+                    Raw: backlightReserve is not null ? $"0x{backlightReserve.RawState:X8}" : null)),
             System: new SystemStatusInfo(
                 CpuPercent: cpuPercent,
                 RamUsedGB: ramUsedGB,
@@ -832,12 +906,15 @@ public static class CommandLine
         [
             new(FeatureIds.ConservationMode, "Conservation Mode", "EnergyDrv (0x831020F8)", "Not probed.", false, false, true, false),
             new(FeatureIds.RapidCharge, "Rapid Charge", "EnergyDrv (0x831020F8)", "Not probed.", false, false, true, false, "rapid"),
+            new(FeatureIds.NightCharge, "Night Charge", "EnergyDrv (0x83102150)", "Not probed.", false, false, true, false, "nightcharge"),
             new(FeatureIds.AlwaysOnUsb, "Always-On USB", "EnergyDrv (0x831020E8)", "Not probed.", false, false, true, false, "usb"),
             new(FeatureIds.WindowsPowerMode, "Windows Power Mode", "powrprof.dll", "Not probed.", false, false, true, false, "power"),
             new(FeatureIds.LenovoThermalMode, "Lenovo Thermal Mode (ITS)", "LenovoProcessManagement", "Not probed.", false, false, true, false, "thermal"),
             new(FeatureIds.RefreshRate, "Display Refresh Rate", "user32.dll", "Not probed.", false, false, true, false, "refresh"),
             new(FeatureIds.Brightness, "Display Brightness", @"root\WMI (WmiMonitorBrightness)", "Not probed.", false, false, true, false, "brightness"),
             new(FeatureIds.KeyboardBacklight, "Keyboard Backlight", "EnergyDrv (0x83102144)", "Not probed.", false, false, true, false, "backlight"),
+            new(FeatureIds.KeyboardBacklightAutoDim, "Keyboard Backlight Auto-Dim", "EnergyDrv (0x83102158)", "Not probed.", false, false, true, false, "kbla"),
+            new(FeatureIds.KeyboardBacklightReserve, "Keyboard Backlight Reserve", "EnergyDrv (0x83102154)", "Not probed.", false, false, true, false, "kblr"),
             new(FeatureIds.FnLock, "Fn Lock", "EnergyDrv (0x831020E8)", "Not probed.", false, false, true, false, "fnlock"),
             new(FeatureIds.Touchpad, "Touchpad", "cfgmgr32.dll (ELAN HID)", "Not probed.", false, false, false, false),
             new(FeatureIds.Camera, "Camera", "EnergyDrv (0x831020C4)", "Not probed.", false, false, false, false),
@@ -855,6 +932,7 @@ public static class CommandLine
                 null,
                 new ThermalModeStatusInfo(false, null, null, null, null, false, null),
                 new VerifiedToggleStatus(false, null, false),
+                new VerifiedToggleStatus(false, null, false),
                 new VerifiedToggleStatus(false, null, false)),
             Display: new DisplayStatusInfo(null, null, null, [], false, null),
             Hardware: new HardwareStatusInfo(
@@ -863,7 +941,9 @@ public static class CommandLine
                 new VerifiedRawToggleStatus(false, null, false, null),
                 new TouchpadStatusInfo(false, null, null, true),
                 new CameraStatusInfo(null, null, true),
-                null),
+                null,
+                new VerifiedRawToggleStatus(false, null, false, null),
+                new VerifiedRawToggleStatus(false, null, false, null)),
             System: new SystemStatusInfo(null, null, null, null, null, null),
             EventMonitor: new EventMonitorStatusInfo(false, "FallbackPolling", EventMonitorFallbackReason),
             Capabilities: CapabilityRegistry.EvaluateModelScoped(false, observations),

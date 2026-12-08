@@ -322,4 +322,10 @@
   <sys:String x:Key="Str_Settings_VerifyChecking">Checking current state</sys:String>
   <sys:String x:Key="Str_Settings_VerifyButton">Verify</sys:String>
   <sys:String x:Key="Str_Settings_VerifyUnverified">Unverified</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeTitle">Night Charge</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeDesc">Slow or delay overnight charging via EnergyDrv (mutually exclusive with Conservation Mode).</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimTitle">Backlight Auto-Dim</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimDesc">Automatically turn off the keyboard backlight after inactivity.</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveTitle">Preserve Backlight State</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveDesc">Keep the selected keyboard backlight level across sleep and reboot.</sys:String>
 </ResourceDictionary>

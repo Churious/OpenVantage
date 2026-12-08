@@ -36,7 +36,7 @@ OpenVantage is a native C# / `.NET 10` utility that talks directly to Lenovo ACP
 
 ## What it does
 
-- **Hardware controls**: Battery Conservation Mode, Rapid Charge, Always-On USB, Lenovo Thermal / ITS Mode, Windows Power Mode, display refresh rate, panel brightness, and keyboard backlight (`Off` / `Low` / `High`).
+- **Hardware controls**: Battery Conservation Mode, Rapid Charge, Night Charge, Always-On USB, Lenovo Thermal / ITS Mode, Windows Power Mode, display refresh rate, panel brightness, and keyboard backlight (`Off` / `Low` / `High`, Auto-Dim, state reserve).
 - **Desktop Overlay**: Frameless Windows 11 Fluent telemetry widget with `Horizontal`, `Vertical`, and `Compact` layouts, tabular numerals, configurable corner radius (`0–24 px`), `0–100%` background opacity, corner/edge snap, lock, click-through (with tray/app escape hatch), fullscreen auto-hide, and multi-monitor / Per-Monitor DPI recovery.
 - **Taskbar Monitor**: Non-injecting taskbar-aligned monitor placed in verified unoccupied taskbar space, with automatic Z-order recovery and fallback to the system tray icon when taskbar auto-hide, fullscreen apps, or crowded layouts prevent safe placement.
 - **Quick Panel**: Windows 11 Quick Settings style flyout opened from the tray icon, Desktop Overlay, or Taskbar Monitor, showing moving-average battery wattage/ETA and verified toggles only.
@@ -51,11 +51,13 @@ All controls below run without administrator privileges.
 | --- | --- | --- |
 | Battery Conservation Mode | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | Read / Write |
 | Rapid Charge | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | Read / Write |
+| Night Charge | `\\.\EnergyDrv` (`0x83102150` `BNMC`) | Read / Write |
 | Always-On USB | `\\.\EnergyDrv` (`0x831020E8`) | Read / Write |
 | Lenovo Thermal / ITS Mode | `LenovoProcessManagement` SCM | Read / Write |
 | Windows Power Mode | `powrprof.dll` overlay schemes | Read / Write |
 | Display Refresh Rate & Brightness | Win32 Display / WMI | Read / Write |
 | Keyboard Backlight | `\\.\EnergyDrv` (`Off` / `Low` / `High`) | Read / Write |
+| Keyboard Backlight Auto-Dim & Reserve | `\\.\EnergyDrv` (`0x83102158` / `0x83102154`) | Read / Write |
 | Touchpad & Camera | `\\.\EnergyDrv` | Read-only |
 | Fn Lock | `\\.\EnergyDrv` (`SALS 0x0F` ignored on `SQCN26WW`) | Read-only (gated) |
 

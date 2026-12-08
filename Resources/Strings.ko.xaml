@@ -322,4 +322,10 @@
   <sys:String x:Key="Str_Settings_VerifyChecking">현재 상태를 확인하는 중</sys:String>
   <sys:String x:Key="Str_Settings_VerifyButton">검증</sys:String>
   <sys:String x:Key="Str_Settings_VerifyUnverified">미검증</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeTitle">야간 충전 모드</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeDesc">EnergyDrv를 통해 야간 충전을 완속·지연합니다 (배터리 보호 모드와 동시 사용 불가).</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimTitle">백라이트 자동 꺼짐</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimDesc">일정 시간 입력이 없으면 키보드 백라이트를 자동으로 끕니다.</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveTitle">백라이트 상태 유지</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveDesc">절전 모드 및 재부팅 후에도 선택한 키보드 백라이트 단계를 유지합니다.</sys:String>
 </ResourceDictionary>

@@ -322,4 +322,10 @@
   <sys:String x:Key="Str_Settings_VerifyChecking">Status wird geprüft</sys:String>
   <sys:String x:Key="Str_Settings_VerifyButton">Prüfen</sys:String>
   <sys:String x:Key="Str_Settings_VerifyUnverified">Ungeprüft</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeTitle">Nachtladen</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeDesc">Verlangsamt oder verzögert das Laden über Nacht via EnergyDrv (schließt den Erhaltungsmodus aus).</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimTitle">Beleuchtung automatisch dimmen</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimDesc">Tastaturbeleuchtung nach Inaktivität automatisch ausschalten.</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveTitle">Beleuchtungsstufe merken</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveDesc">Gewählte Tastaturbeleuchtungsstufe nach Ruhezustand und Neustart beibehalten.</sys:String>
 </ResourceDictionary>

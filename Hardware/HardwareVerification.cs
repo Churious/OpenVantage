@@ -34,7 +34,7 @@ public sealed class HardwareVerificationService
         _adapters = adapters ?? CreateAdapters();
     }
 
-    public static string[] Features => ["rapid", "backlight", "power", "refresh", "brightness", "fnlock", "usb", "thermal"];
+    public static string[] Features => ["rapid", "nightcharge", "backlight", "kbla", "kblr", "power", "refresh", "brightness", "fnlock", "usb", "thermal"];
 
     public static bool IsVerified(string feature)
     {
@@ -276,7 +276,22 @@ public sealed class HardwareVerificationService
                 () => { var reading = ThermalModeControl.Read(); long value = reading.Mode is null ? reading.RawSetting : (long)reading.Mode.Value; return new(reading.Supported && reading.Mode is not null, value, $"{reading.Mode?.ToString() ?? "Unknown"} (raw {reading.RawSetting}; capability 0x{reading.Capability:X}; dispatcher 0x{reading.DispatcherVersion:X})", "thermal", reading.Error, [1, 2, 3]); },
                 (value, _) => SelectNearestAlternate(value, [1, 2, 3], x => ((LenovoThermalMode)x).ToString()),
                 value => ThermalModeControl.Set((LenovoThermalMode)value),
-                value => ((LenovoThermalMode)value).ToString())
+                value => ((LenovoThermalMode)value).ToString()),
+            ["nightcharge"] = new(
+                () => { var state = EnergyDrv.ReadNightCharge(); bool conservation = EnergyDrv.ConservationEnabled; string? block = conservation ? "Conservation Mode is enabled; Night Charge is mutually exclusive." : null; return new(state.Supported, state.Enabled ? 1 : 0, $"{(state.Enabled ? "On" : "Off")} (cap 0x{state.RawCapability:X8}, state 0x{state.RawState:X8})", $"Conservation={conservation}", block); },
+                (value, _) => (value == 0 ? 1 : 0, value == 0 ? "On" : "Off"),
+                value => EnergyDrv.SetNightCharge(value != 0),
+                value => value != 0 ? "On" : "Off"),
+            ["kbla"] = new(
+                () => { var state = EnergyDrv.ReadBacklightAutoDim(); return new(state.Supported, state.Enabled ? 1 : 0, $"{(state.Enabled ? "On" : "Off")} (cap 0x{state.RawCapability:X8}, state 0x{state.RawState:X8})", state.Supported ? "supported" : "unsupported"); },
+                (value, _) => (value == 0 ? 1 : 0, value == 0 ? "On" : "Off"),
+                value => EnergyDrv.SetBacklightAutoDim(value != 0),
+                value => value != 0 ? "On" : "Off"),
+            ["kblr"] = new(
+                () => { var state = EnergyDrv.ReadBacklightReserve(); return new(state.Supported, state.Enabled ? 1 : 0, $"{(state.Enabled ? "On" : "Off")} (cap 0x{state.RawCapability:X8}, state 0x{state.RawState:X8})", state.Supported ? "supported" : "unsupported"); },
+                (value, _) => (value == 0 ? 1 : 0, value == 0 ? "On" : "Off"),
+                value => EnergyDrv.SetBacklightReserve(value != 0),
+                value => value != 0 ? "On" : "Off")
         };
         return adapters;
     }

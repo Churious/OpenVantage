@@ -55,6 +55,8 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
     private double _dischargeWatts;
     private bool _conservationEnabled;
     private bool _rapidChargeEnabled;
+    private bool _nightChargeSupported;
+    private bool _nightChargeEnabled;
     private ThermalModeReading _thermalReading = new(false, null, 0, 0, 0, "Not loaded.");
     private PowerMode _powerMode = PowerMode.Balanced;
     private uint _gbmdRaw;
@@ -70,6 +72,10 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
     // Device / Input
     private int _keyboardBacklightLevel;
     private bool _keyboardBacklightSupported;
+    private bool _backlightAutoDimSupported;
+    private bool _backlightAutoDimEnabled;
+    private bool _backlightReserveSupported;
+    private bool _backlightReserveEnabled;
     private uint _touchpadRaw;
     private bool _touchpadControlSupported;
     private bool _touchpadEnabled;
@@ -133,6 +139,8 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
     public double DischargeWatts { get => _dischargeWatts; private set => SetField(ref _dischargeWatts, value); }
     public bool ConservationEnabled { get => _conservationEnabled; private set => SetField(ref _conservationEnabled, value); }
     public bool RapidChargeEnabled { get => _rapidChargeEnabled; private set => SetField(ref _rapidChargeEnabled, value); }
+    public bool NightChargeSupported { get => _nightChargeSupported; private set => SetField(ref _nightChargeSupported, value); }
+    public bool NightChargeEnabled { get => _nightChargeEnabled; private set => SetField(ref _nightChargeEnabled, value); }
     public PowerMode PowerMode { get => _powerMode; private set => SetField(ref _powerMode, value); }
     public uint GbmdRaw { get => _gbmdRaw; private set => SetField(ref _gbmdRaw, value); }
 
@@ -145,6 +153,10 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
 
     public int KeyboardBacklightLevel { get => _keyboardBacklightLevel; private set => SetField(ref _keyboardBacklightLevel, value); }
     public bool KeyboardBacklightSupported { get => _keyboardBacklightSupported; private set => SetField(ref _keyboardBacklightSupported, value); }
+    public bool BacklightAutoDimSupported { get => _backlightAutoDimSupported; private set => SetField(ref _backlightAutoDimSupported, value); }
+    public bool BacklightAutoDimEnabled { get => _backlightAutoDimEnabled; private set => SetField(ref _backlightAutoDimEnabled, value); }
+    public bool BacklightReserveSupported { get => _backlightReserveSupported; private set => SetField(ref _backlightReserveSupported, value); }
+    public bool BacklightReserveEnabled { get => _backlightReserveEnabled; private set => SetField(ref _backlightReserveEnabled, value); }
     public uint TouchpadRaw { get => _touchpadRaw; private set => SetField(ref _touchpadRaw, value); }
     public bool TouchpadControlSupported { get => _touchpadControlSupported; private set => SetField(ref _touchpadControlSupported, value); }
     public bool TouchpadEnabled { get => _touchpadEnabled; private set => SetField(ref _touchpadEnabled, value); }
@@ -360,12 +372,15 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
         [
             Observe(FeatureIds.ConservationMode, (GbmdRaw & 0x10000000) != 0, true, detail: "EnergyDrv 0x831020F8 GBMD bit 5", verifiedOverride: true),
             Observe(FeatureIds.RapidCharge, (GbmdRaw & 0x20000) != 0, true, "rapid"),
+            Observe(FeatureIds.NightCharge, NightChargeSupported, true, "nightcharge", detail: "EnergyDrv 0x83102150 BNMC", verifiedOverride: true),
             Observe(FeatureIds.AlwaysOnUsb, AlwaysOnUsbSupported, true, "usb"),
             Observe(FeatureIds.WindowsPowerMode, true, true, "power"),
             Observe(FeatureIds.LenovoThermalMode, ThermalModeSupported, true, "thermal"),
             Observe(FeatureIds.RefreshRate, SupportedRefreshRates.Length > 0, true, "refresh"),
             Observe(FeatureIds.Brightness, BrightnessSupported, true, "brightness"),
             Observe(FeatureIds.KeyboardBacklight, KeyboardBacklightSupported, true, "backlight"),
+            Observe(FeatureIds.KeyboardBacklightAutoDim, BacklightAutoDimSupported, true, "kbla", detail: "EnergyDrv 0x83102158 KBLA", verifiedOverride: true),
+            Observe(FeatureIds.KeyboardBacklightReserve, BacklightReserveSupported, true, "kblr", detail: "EnergyDrv 0x83102154 KBLR", verifiedOverride: true),
             Observe(FeatureIds.FnLock, FnLockSupported, true, "fnlock"),
             Observe(FeatureIds.Touchpad, TouchpadControlSupported),
             Observe(FeatureIds.Camera, true),
@@ -446,7 +461,16 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
                     FnLockSupported = (e.FnLockRaw & 0x200) != 0; FnLockEnabled = (e.FnLockRaw & 0x400) != 0;
                     KeyboardBacklightSupported = (e.KeyboardBacklightCapability & 1) != 0;
                     KeyboardBacklightLevel = (int)((e.KeyboardBacklightState >> 1) & 3);
-                }, FeatureIds.ConservationMode, FeatureIds.RapidCharge, FeatureIds.Camera, FeatureIds.FnLock, FeatureIds.AlwaysOnUsb, FeatureIds.KeyboardBacklight),
+                    NightChargeReading night = EnergyDrv.ParseNightCharge(e.NightChargeCapability, e.NightChargeState);
+                    NightChargeSupported = night.Supported;
+                    NightChargeEnabled = night.Enabled;
+                    BacklightToggleReading autoDim = EnergyDrv.ParseBacklightToggle(e.BacklightAutoDimCapability, e.BacklightAutoDimState);
+                    BacklightAutoDimSupported = autoDim.Supported;
+                    BacklightAutoDimEnabled = autoDim.Enabled;
+                    BacklightToggleReading reserve = EnergyDrv.ParseBacklightToggle(e.BacklightReserveCapability, e.BacklightReserveState);
+                    BacklightReserveSupported = reserve.Supported;
+                    BacklightReserveEnabled = reserve.Enabled;
+                }, FeatureIds.ConservationMode, FeatureIds.RapidCharge, FeatureIds.NightCharge, FeatureIds.Camera, FeatureIds.FnLock, FeatureIds.AlwaysOnUsb, FeatureIds.KeyboardBacklight, FeatureIds.KeyboardBacklightAutoDim, FeatureIds.KeyboardBacklightReserve),
                 Read("PowerMode", PowerModeControl.Get, p => PowerMode = p, FeatureIds.WindowsPowerMode),
                 Read("ThermalMode", () =>
                 {
@@ -520,11 +544,64 @@ public sealed class AppState : INotifyPropertyChanged, IDisposable
         await RunWriteAsync(() =>
         {
             uint state = EnergyDrv.SetConservation(enabled);
+            NightChargeReading? night = null;
+            try { night = EnergyDrv.ReadNightCharge(); } catch { }
             RunOnUi(() =>
             {
                 GbmdRaw = state;
                 ConservationEnabled = (state & EnergyDrv.ConservationBit) != 0;
                 RapidChargeEnabled = (state & EnergyDrv.RapidChargeBit) != 0;
+                if (night is not null)
+                {
+                    NightChargeSupported = night.Supported;
+                    NightChargeEnabled = night.Enabled;
+                }
+                NotifyDerivedProperties();
+            });
+        });
+    }
+
+    public async Task SetNightChargeAsync(bool enabled)
+    {
+        await RunWriteAsync(() =>
+        {
+            NightChargeReading actual = EnergyDrv.SetNightCharge(enabled);
+            uint gbmd = EnergyDrv.ReadBatteryMode();
+            RunOnUi(() =>
+            {
+                NightChargeSupported = actual.Supported;
+                NightChargeEnabled = actual.Enabled;
+                GbmdRaw = gbmd;
+                ConservationEnabled = (gbmd & EnergyDrv.ConservationBit) != 0;
+                RapidChargeEnabled = (gbmd & EnergyDrv.RapidChargeBit) != 0;
+                NotifyDerivedProperties();
+            });
+        });
+    }
+
+    public async Task SetBacklightAutoDimAsync(bool enabled)
+    {
+        await RunWriteAsync(() =>
+        {
+            BacklightToggleReading actual = EnergyDrv.SetBacklightAutoDim(enabled);
+            RunOnUi(() =>
+            {
+                BacklightAutoDimSupported = actual.Supported;
+                BacklightAutoDimEnabled = actual.Enabled;
+                NotifyDerivedProperties();
+            });
+        });
+    }
+
+    public async Task SetBacklightReserveAsync(bool enabled)
+    {
+        await RunWriteAsync(() =>
+        {
+            BacklightToggleReading actual = EnergyDrv.SetBacklightReserve(enabled);
+            RunOnUi(() =>
+            {
+                BacklightReserveSupported = actual.Supported;
+                BacklightReserveEnabled = actual.Enabled;
                 NotifyDerivedProperties();
             });
         });

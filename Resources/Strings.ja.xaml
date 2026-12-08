@@ -322,4 +322,10 @@
   <sys:String x:Key="Str_Settings_VerifyChecking">現在の状態を確認中</sys:String>
   <sys:String x:Key="Str_Settings_VerifyButton">検証</sys:String>
   <sys:String x:Key="Str_Settings_VerifyUnverified">未検証</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeTitle">夜間充電モード</sys:String>
+  <sys:String x:Key="Str_Power_NightChargeDesc">EnergyDrv経由で夜間の充電を緩やかに制御します（バッテリー保護モードとは排他）。</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimTitle">バックライト自動消灯</sys:String>
+  <sys:String x:Key="Str_Device_BacklightAutoDimDesc">一定時間操作がないとキーボードバックライトを自動で消灯します。</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveTitle">バックライト状態の保持</sys:String>
+  <sys:String x:Key="Str_Device_BacklightReserveDesc">スリープや再起動後も選択したキーボードバックライト段階を保持します。</sys:String>
 </ResourceDictionary>
