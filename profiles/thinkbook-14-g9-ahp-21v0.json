@@ -43,14 +43,14 @@
       "platform": "windows",
       "state": "VerifiedReadWrite",
       "backend": "EnergyDrv 0x831020E8 (in=2, 0x0A/0x0B) + bit 7 readback",
-      "verifiedEvidence": "docs/research/always-on-usb.md: 2026-12-04 0x0000CBD0 -> 0x0000CB50 -> 0x0000CBD0"
+      "verifiedEvidence": "2026-12-04 live readback on 21V0 SQCN26WW: 0x0000CBD0 -> 0x0000CB50 -> 0x0000CBD0"
     },
     {
       "id": "thermal_mode",
       "platform": "windows",
       "state": "VerifiedReadWrite",
       "backend": "LenovoProcessManagement SCM ControlService (163/164/165) + PowerSlider readback",
-      "verifiedEvidence": "docs/research/thermal-mode.md: 2026-12-04 Intelligent -> BatterySaving -> Intelligent"
+      "verifiedEvidence": "2026-12-04 live readback on 21V0 SQCN26WW: Intelligent -> BatterySaving -> Intelligent"
     },
     {
       "id": "power_mode",

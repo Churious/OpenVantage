@@ -10,7 +10,7 @@ public sealed class EnergyDrvEventMonitor : IDisposable
 {
     private bool _disposed;
     public bool IsKernelEventSubscribed => false;
-    public string StatusReason => "FallbackPolling: EnergyDrv 0x831020D4 registration/clear contract is shared and non-isolated (see docs/research/energydrv-events.md); using OS power/display events + adaptive bounded polling.";
+    public string StatusReason => "FallbackPolling: EnergyDrv 0x831020D4 registration/clear contract is shared and non-isolated; using OS power/display events + adaptive bounded polling.";
     public event EventHandler<HardwareEventSignal>? SignalReceived;
     public EnergyDrvEventMonitor()
     {

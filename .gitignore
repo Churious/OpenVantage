@@ -22,7 +22,7 @@ TestResults/
 *.swo
 *~
 
-# Local AI / Agent instructions & state
+# Local AI / Agent instructions & private research notes
 AGENTS.md
 CLAUDE.md
 GEMINI.md
@@ -32,6 +32,7 @@ GEMINI.md
 .cursor/
 .gemini/
 .orca/
+docs/research/
 
 # Logs, caches & OS files
 *.log

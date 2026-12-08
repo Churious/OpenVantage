@@ -123,7 +123,7 @@ public static class CommandLine
     public const int StatusJsonSchemaVersion = 1;
 
     private const string EventMonitorFallbackReason =
-        "EnergyDrv 0x831020D4 registration/clear contract is shared and non-isolated (see docs/research/energydrv-events.md); using OS power/display events + adaptive bounded polling.";
+        "EnergyDrv 0x831020D4 registration/clear contract is shared and non-isolated; using OS power/display events + adaptive bounded polling.";
 
     private static readonly JsonSerializerOptions StatusJsonOptions = new()
     {
