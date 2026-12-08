@@ -22,22 +22,21 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/.NET_10-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10">
-  <img src="https://img.shields.io/badge/Windows_11_WPF_Fluent-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 WPF Fluent">
+  <img src="https://img.shields.io/badge/Windows_11_WPF-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 WPF">
   <img src="https://img.shields.io/badge/Linux_CLI_(sysfs)-1E2430?style=flat-square&logo=linux&logoColor=white" alt="Linux CLI (sysfs)">
-  <img src="https://img.shields.io/badge/target-ThinkBook_14_G9_AHP_(21V0)-E2231A?style=flat-square" alt="主要目标机型: ThinkBook 14 G9 AHP (21V0)">
 </p>
 
 <p align="center">
   <img src="docs/media/showcase.png" alt="OpenVantage 快速面板、桌面浮窗与任务栏监视器在 Windows 11 深色和浅色主题下的界面展示" width="900">
 </p>
 
-OpenVantage 是一款原生 C# / `.NET 10` 工具，直接与经实机验证的联想 ACPI 驱动（`\\.\EnergyDrv`）、Windows 电池 WMI 以及 Windows 11 电源模式覆盖层通信。默认以普通非管理员用户进程运行，不包含遥测上报、常驻冗余服务或虚构的占位传感器数据。
+OpenVantage 是一款原生 C# / `.NET 10` 工具，直接与联想 ACPI 驱动（`\\.\EnergyDrv`）、Windows 电池 WMI 以及 Windows 11 电源模式覆盖层通信。默认以普通非管理员用户进程运行，不包含遥测上报、常驻冗余服务或虚构的占位传感器数据。
 
 > 本项目与联想（Lenovo）无任何隶属关系。硬件写入控制主要在 **ThinkBook 14 G9 AHP (`21V0`)** 上完成实机回读验证；其他联想机型通过社区维护的 JSON 机型配置文件进行扩展支持。
 
 ## 核心功能
 
-- **经验证的硬件控制（非管理员）**：电池养护模式（Conservation Mode）、快速充电（Rapid Charge）、关机 USB 供电（Always-On USB，`0x831020E8`）、联想性能/散热模式（`LenovoProcessManagement`）、Windows 电源模式覆盖（`powrprof.dll`）、屏幕刷新率、面板亮度以及键盘背光（`关` / `低` / `高`）。
+- **硬件控制**：电池养护模式（Conservation Mode）、快速充电（Rapid Charge）、关机 USB 供电（Always-On USB）、联想性能/散热模式、Windows 电源模式、屏幕刷新率、面板亮度以及键盘背光（`关` / `低` / `高`）。
 - **桌面浮窗（Desktop Overlay）**：无边框 Windows 11 Fluent 风格监控浮窗，支持`横向`、`纵向`、`紧凑`三种布局、等宽数字、自定义圆角（`0–24 px`）、`0–100%` 背景透明度、屏幕四角/边缘吸附、位置锁定、鼠标穿透（支持从托盘或主窗口安全解除）、全屏自动隐藏，以及多显示器与 Per-Monitor DPI 自动恢复。
 - **任务栏监视器（Taskbar Monitor）**：不向任务栏注入 DLL，定位在经过校验的任务栏空白区域中；支持 Z-order 自动恢复，在开启任务栏自动隐藏、全屏应用或任务栏拥挤时自动隐藏并回退到系统托盘图标。
 - **快速面板（Quick Panel）**：可从系统托盘、桌面浮窗或任务栏监视器一键打开的 Windows 11 快速设置风格浮层，提供滑动平均电池功率/剩余时间以及经验证的硬件开关。
@@ -46,17 +45,19 @@ OpenVantage 是一款原生 C# / `.NET 10` 工具，直接与经实机验证的�
 
 ## 已验证硬件支持矩阵（`21V0`）
 
-| 功能 | 后端 / 接口 | 所需权限 | 状态 |
-| --- | --- | --- | --- |
-| 电池养护模式 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 非管理员 | 读 / 写 |
-| 快速充电 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 非管理员 | 读 / 写 |
-| 关机 USB 供电 | `\\.\EnergyDrv` (`0x831020E8`) | 非管理员 | 读 / 写 |
-| 联想性能/散热模式 | `LenovoProcessManagement` SCM | 非管理员 | 读 / 写 |
-| Windows 电源模式 | `powrprof.dll` 覆盖方案 | 非管理员 | 读 / 写 |
-| 屏幕刷新率与亮度 | Win32 Display / WMI | 非管理员 | 读 / 写 |
-| 键盘背光 | `\\.\EnergyDrv` (`关` / `低` / `高`) | 非管理员 | 读 / 写 |
-| 触控板与摄像头状态 | `\\.\EnergyDrv` | 非管理员 | 只读 |
-| Fn 锁定 | `\\.\EnergyDrv`（`SQCN26WW` 固件忽略 `SALS 0x0F`） | 非管理员 | 只读（禁用写入） |
+以下所有控制项均无需管理员权限即可运行。
+
+| 功能 | 接口 | 状态 |
+| --- | --- | --- |
+| 电池养护模式 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 读 / 写 |
+| 快速充电 | `\\.\EnergyDrv` (`SBMC` / `GBMD`) | 读 / 写 |
+| 关机 USB 供电 | `\\.\EnergyDrv` (`0x831020E8`) | 读 / 写 |
+| 联想性能/散热模式 | `LenovoProcessManagement` SCM | 读 / 写 |
+| Windows 电源模式 | `powrprof.dll` 覆盖方案 | 读 / 写 |
+| 屏幕刷新率与亮度 | Win32 Display / WMI | 读 / 写 |
+| 键盘背光 | `\\.\EnergyDrv` (`关` / `低` / `高`) | 读 / 写 |
+| 触控板与摄像头状态 | `\\.\EnergyDrv` | 只读 |
+| Fn 锁定 | `\\.\EnergyDrv`（`SQCN26WW` 固件忽略 `SALS 0x0F`） | 只读（禁用写入） |
 
 适配器额定功率（`0x8310215C`）与电池温度在 `21V0` 固件上不可用，程序会直接隐藏而不伪造数值。详细信息请参阅 [`docs/hardware-notes.md`](docs/hardware-notes.md)。
 
@@ -106,13 +107,8 @@ dotnet run --project src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -- pro
 - [贡献与机型支持指南（简体中文）](CONTRIBUTING.zh-CN.md) · [English](CONTRIBUTING.md) · [한국어](CONTRIBUTING.ko.md)
 - [硬件机型配置文件](profiles/README.md)
 - [Linux CLI 与 sysfs 指南](linux/README.md)
-- [功能规范（SPEC）](docs/SPEC.md)
-- [重构完成报告](docs/OVERHAUL-REPORT.md)
-- [手动验证清单](docs/MANUAL-VERIFICATION-CHECKLIST.md)
 - [部署指南](docs/DEPLOYMENT.md)
 - [硬件研究笔记](docs/hardware-notes.md)
-- [硬件控制审查](docs/hardware-control-review.md)
-- [P3 静态逆向分析报告](docs/research/p3-remaining-features.md)
 
 ## 许可证
 
@@ -120,4 +116,4 @@ dotnet run --project src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -- pro
 
 - **允许**：在遵守 GPL-3.0 的前提下使用、研究、修改及再分发代码与二进制文件。
 - **必须**：分发修改版本时公开源代码，并保留 GPL-3.0 许可证与版权声明。
-- **免责**：按"原样"提供，不附带任何担保；硬件写入控制仅对经过验证的机型能力开放。
+- **免责**：按"原样"提供，不附带任何形式的担保。
