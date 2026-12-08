@@ -56,7 +56,7 @@ Built-in UI languages live in `Resources/Strings.<locale>.xaml` (`en`, `ko`, `ja
 - **Core & Linux CLI**: `.NET 10` (`net10.0`) under `src/OpenVantage.Core/` and `src/OpenVantage.LinuxCli/`.
   - Run `dotnet build src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -c Release --nologo -warnaserror`.
   - Run `dotnet run --project tests/CoreAndLinuxChecks/CoreAndLinuxChecks.csproj -c Release`.
-- **Engineering & hardware rules** (see `AGENTS.md`):
+- **Engineering & hardware rules**:
   - Keep the architecture flat and direct; avoid unnecessary DI containers or wrapper factories.
   - Never return placeholder telemetry or silently swallow hardware errors.
   - Never expose unverified IOCTL or sysfs writes as enabled UI toggles.

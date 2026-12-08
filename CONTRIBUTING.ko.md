@@ -56,7 +56,7 @@ OpenVantage는 단일 기준 기기인 **Lenovo ThinkBook 14 G9 AHP (`21V0`, BIO
 - **코어 및 Linux CLI**: `src/OpenVantage.Core/` 및 `src/OpenVantage.LinuxCli/` 아래 `.NET 10` (`net10.0`).
   - `dotnet build src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -c Release --nologo -warnaserror` 실행.
   - `dotnet run --project tests/CoreAndLinuxChecks/CoreAndLinuxChecks.csproj -c Release` 실행.
-- **설계 및 하드웨어 원칙** (`AGENTS.md` 참고):
+- **설계 및 하드웨어 원칙**:
   - 불필요한 DI 컨테이너나 래퍼 팩토리를 피하고 구조를 단순하고 평탄하게 유지합니다.
   - 자리표시자 텔레메트리를 반환하거나 하드웨어 오류를 조용히 삼키지 않습니다.
   - 검증되지 않은 IOCTL 또는 `sysfs` 쓰기를 활성화된 UI 토글로 노출하지 않습니다.

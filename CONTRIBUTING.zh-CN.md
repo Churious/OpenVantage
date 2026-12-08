@@ -56,7 +56,7 @@ OpenVantage 目前仅在一台基准设备上维护：**Lenovo ThinkBook 14 G9 A
 - **核心库与 Linux CLI**：位于 `src/OpenVantage.Core/` 与 `src/OpenVantage.LinuxCli/` 下的 `.NET 10` (`net10.0`)。
   - 运行 `dotnet build src/OpenVantage.LinuxCli/OpenVantage.LinuxCli.csproj -c Release --nologo -warnaserror`。
   - 运行 `dotnet run --project tests/CoreAndLinuxChecks/CoreAndLinuxChecks.csproj -c Release`。
-- **工程与硬件规范**（详见 `AGENTS.md`）：
+- **工程与硬件规范**：
   - 保持架构扁平直接，避免引入不必要的 DI 容器或工厂包装层。
   - 绝不返回占位遥测数据，也不得静默吞掉硬件异常。
   - 绝不将未经验证的 IOCTL 或 `sysfs` 写入暴露为可切换的 UI 开关。

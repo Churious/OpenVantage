@@ -1,16 +1,47 @@
-# Build outputs
-bin/
-obj/
+# Build & publish outputs
+[Bb]in/
+[Oo]bj/
 target/
 out/
 dist/
 artifacts/
+publish/
+TestResults/
+*.nupkg
+*.snupkg
 
 # IDE / Editor
 .vs/
 .vscode/
+.idea/
 *.user
 *.suo
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+*~
 
-# Logs & local dumps
+# Local AI / Agent instructions & state
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.orca/
+
+# Logs, caches & OS files
 *.log
+*.tmp
+*.bak
+*.cache
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment files
+.env
+.env.*
