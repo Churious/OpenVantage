@@ -1,5 +1,7 @@
 # Contributing to OpenVantage
 
+**English** · [한국어](CONTRIBUTING.ko.md) · [简体中文](CONTRIBUTING.zh-CN.md)
+
 OpenVantage is maintained on a single reference laptop: **Lenovo ThinkBook 14 G9 AHP (`21V0`, BIOS `SQCN26WW`)**.
 Support for other Lenovo laptops (ThinkBook, IdeaPad, Yoga, Legion, ThinkPad) and Linux systems is **community-driven**.
 

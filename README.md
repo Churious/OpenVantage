@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <strong>English</strong> · <a href="README.ko.md">한국어</a> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Churious/OpenVantage/releases"><img src="https://img.shields.io/github/v/release/Churious/OpenVantage?style=flat-square&color=1A5CE0" alt="Latest release"></a>
   <a href="https://github.com/Churious/OpenVantage/actions/workflows/ci.yml"><img src="https://github.com/Churious/OpenVantage/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-334155?style=flat-square" alt="License: GPL-3.0"></a>
@@ -99,7 +103,7 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request or hardw
 
 ## Documentation
 
-- [Contributing & Model Support Guide](CONTRIBUTING.md)
+- [Contributing & Model Support Guide](CONTRIBUTING.md) · [한국어](CONTRIBUTING.ko.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 - [Hardware Model Profiles](profiles/README.md)
 - [Linux CLI & sysfs Guide](linux/README.md)
 - [Specification](docs/SPEC.md)
