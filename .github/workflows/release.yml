@@ -93,7 +93,8 @@ jobs:
             -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false \
             -p:Version="${{ steps.ver.outputs.version }}" \
             -o "$STAGE"
-          cp LICENSE README.md linux/99-openvantage.rules linux/README.md "$STAGE/"
+          cp LICENSE README.md linux/99-openvantage.rules "$STAGE/"
+          cp linux/README.md "$STAGE/LINUX-README.md"
           cp -r profiles "$STAGE/profiles"
           ARCHIVE="release-artifacts/OpenVantage-${{ steps.ver.outputs.tag }}-linux-x64.tar.gz"
           tar -czf "$ARCHIVE" -C "$STAGE" .
