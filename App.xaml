@@ -5,7 +5,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Resources/Strings.en.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/OpenVantage;component/Resources/Strings.en.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <!-- Composite font stack: crisp Windows 11 Latin + native CJK fallbacks (Korean, Japanese, Chinese) -->
       <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI, Malgun Gothic, Yu Gothic UI, Microsoft YaHei UI, Microsoft JhengHei UI</FontFamily>

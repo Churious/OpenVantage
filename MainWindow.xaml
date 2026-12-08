@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="OpenVantage"
+        Icon="pack://application:,,,/OpenVantage;component/Assets/OpenVantage.ico"
         Width="960"
         Height="660"
         MinWidth="740"
@@ -28,18 +29,31 @@
             BorderBrush="{DynamicResource DividerBrush}">
       <DockPanel LastChildFill="True">
         <!-- App Title + Current Device -->
-        <StackPanel DockPanel.Dock="Top" Margin="10,4,8,20">
-          <TextBlock Text="OpenVantage"
-                     FontFamily="{StaticResource AppDisplayFont}"
-                     FontSize="17"
-                     FontWeight="SemiBold"
-                     Foreground="{DynamicResource PrimaryTextBrush}" />
-          <TextBlock Text="{Binding Mode=OneWay, Path=DeviceDisplayName}"
-                     FontSize="12"
-                     Foreground="{DynamicResource SecondaryTextBrush}"
-                     Margin="0,2,0,0"
-                     TextTrimming="CharacterEllipsis" />
-        </StackPanel>
+        <Grid DockPanel.Dock="Top" Margin="8,4,8,20">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Image Grid.Column="0"
+                 Source="pack://application:,,,/OpenVantage;component/Assets/OpenVantage.png"
+                 Width="28"
+                 Height="28"
+                 Margin="0,2,10,0"
+                 VerticalAlignment="Center"
+                 RenderOptions.BitmapScalingMode="HighQuality" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="OpenVantage"
+                       FontFamily="{StaticResource AppDisplayFont}"
+                       FontSize="17"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryTextBrush}" />
+            <TextBlock Text="{Binding Mode=OneWay, Path=DeviceDisplayName}"
+                       FontSize="12"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       Margin="0,2,0,0"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
 
         <!-- Bottom Action -->
         <StackPanel DockPanel.Dock="Bottom" Margin="4,8,4,0">

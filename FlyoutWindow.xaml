@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="OpenVantage Quick Panel"
+        Icon="pack://application:,,,/OpenVantage;component/Assets/OpenVantage.ico"
         Width="348"
         SizeToContent="Height"
         ResizeMode="NoResize"
@@ -41,6 +42,12 @@
         </StackPanel>
         <StackPanel VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Image Source="pack://application:,,,/OpenVantage;component/Assets/OpenVantage.png"
+                   Width="18"
+                   Height="18"
+                   Margin="0,0,7,0"
+                   VerticalAlignment="Center"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
             <TextBlock Text="OpenVantage"
                        FontFamily="{StaticResource AppDisplayFont}"
                        FontSize="14.5"

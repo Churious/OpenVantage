@@ -102,6 +102,35 @@ try
         sourceDirectory = sourceDirectory.Parent;
     Check(sourceDirectory is not null, "XAML regression checks must run from a build inside the source tree.");
 
+    // App icon asset verification (multi-size PNG-encoded ICO + transparent 512x512 master PNG).
+    string appIcoPath = Path.Combine(sourceDirectory!.FullName, "Assets", "OpenVantage.ico");
+    string appPngPath = Path.Combine(sourceDirectory!.FullName, "Assets", "OpenVantage.png");
+    Check(File.Exists(appIcoPath), "Assets/OpenVantage.ico must exist.");
+    Check(File.Exists(appPngPath), "Assets/OpenVantage.png must exist.");
+    {
+        byte[] icoBytes = File.ReadAllBytes(appIcoPath);
+        Check(icoBytes.Length > 64, "Assets/OpenVantage.ico must not be empty.");
+        ushort icoReserved = BitConverter.ToUInt16(icoBytes, 0);
+        ushort icoType = BitConverter.ToUInt16(icoBytes, 2);
+        ushort icoCount = BitConverter.ToUInt16(icoBytes, 4);
+        Check(icoReserved == 0 && icoType == 1, "Assets/OpenVantage.ico must have a valid Windows ICO header.");
+        Check(icoCount >= 6, $"Assets/OpenVantage.ico must contain at least 6 resolutions, got {icoCount}.");
+        var icoSizes = new HashSet<int>();
+        for (int i = 0; i < icoCount; i++)
+        {
+            int entryOffset = 6 + i * 16;
+            int width = icoBytes[entryOffset] == 0 ? 256 : icoBytes[entryOffset];
+            icoSizes.Add(width);
+        }
+        Check(icoSizes.Contains(16) && icoSizes.Contains(32) && icoSizes.Contains(256), "Assets/OpenVantage.ico must include 16px, 32px, and 256px frames.");
+
+        using var masterPng = new DrawingBitmap(appPngPath);
+        Check(masterPng.Width == 512 && masterPng.Height == 512, $"Assets/OpenVantage.png must be 512x512, got {masterPng.Width}x{masterPng.Height}.");
+        Check(masterPng.GetPixel(0, 0).A == 0 && masterPng.GetPixel(511, 0).A == 0 && masterPng.GetPixel(0, 511).A == 0 && masterPng.GetPixel(511, 511).A == 0,
+            "Assets/OpenVantage.png must have transparent exterior corners.");
+        Check(masterPng.GetPixel(256, 256).A == 255, "Assets/OpenVantage.png center must be opaque.");
+    }
+
     foreach (var window in new[] { "DesktopWidgetWindow.xaml", "TaskbarMonitorWindow.xaml", "FlyoutWindow.xaml", "MainWindow.xaml" })
     {
         string xamlPath = Path.Combine(sourceDirectory!.FullName, window);
